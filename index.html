@@ -464,14 +464,14 @@ function foto(mira=1.7,lejos=33){const p=cam.position.clone(),o=ctl.target.clone
  ocultos.forEach(m=>m.visible=true);minis.visible=true;[U.uL.value,U.uA.value,U.uPx.value,n1.material.opacity,n2.material.opacity]=v;cam.position.copy(p);ctl.target.copy(o);ren.setPixelRatio(dpr);medir();return c}
 function renglones(x,t,w){const L=[];let l='';for(const p of t.split(/\s+/)){if(l&&x.measureText(l+' '+p).width>w){L.push(l);l=p}else l=l?l+' '+p:p}L.push(l);return L}
 /* tarjeta en video, minimalista. El árbol solo, un poco de polvo y el deseo. El cuadro final tiene todo */
-const DURA=6.5,COLM=['#ffe08a','#ffc84f','#f8b8cc','#aad6ff','#fff8ef'];
+const DURA=6.5,COLM=['#ffe08a','#ffd45c','#fff0b8','#fffaf0','#ffffff'];
 const capa=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;return c};
-const MOTAS=Array.from({length:110},()=>({x:200+Math.random()*680,y:Math.random(),v:.05+Math.random()*.08,r:2+Math.random()*2.8,c:Math.random()*5|0,f:Math.random()*6.3}));
+const MOTAS=Array.from({length:260},(_,i)=>({x:(i*.618034%1)*1080,y:Math.random(),v:.025+Math.random()*.045,r:1.6+Math.random()*3,c:Math.random()*5|0,f:Math.random()*6.3}));
 const SPR=COLM.map(col=>{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d'),g=x.createRadialGradient(24,24,0,24,24,24);g.addColorStop(0,'#fff');g.addColorStop(.18,col);g.addColorStop(.42,col+'55');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(0,0,48,48);return c});
 /* el árbol sin paisaje: se ocultan el cielo, las montañas, el agua y lo demás */
 function arbolSolo(){const SI=new Set([6,7,8,17,18,19,20,21,24,25,26,27,28,29]),antes=esc.children.map(o=>o.visible),col=ren.getClearColor(new T.Color()),al=ren.getClearAlpha();
  esc.children.forEach((o,i)=>{if(!SI.has(i))o.visible=false});ren.setClearColor(0x14102e,1);const f=foto(1.6,56);ren.setClearColor(col,al);esc.children.forEach((o,i)=>o.visible=antes[i]);
- const c=capa(),x=c.getContext('2d');x.beginPath();x.rect(222,380,690,600);x.rect(305,980,540,200);x.clip();x.drawImage(f,0,0);return c}
+ const c=capa(),x=c.getContext('2d');x.beginPath();x.rect(222,380,690,600);x.rect(305,980,540,200);x.clip();x.drawImage(f,0,0);x.clearRect(815,900,100,90);return c}
 let CAPAS=null;
 async function tarjeta(t=nuevo){for(const f of['100px "Great Vibes"','80px "DM Serif Display"','italic 80px "DM Serif Display"','500 40px "DM Sans"'])await document.fonts.load(f);
  const FD='"DM Serif Display"',may=v=>v.charAt(0).toUpperCase()+v.slice(1);
@@ -483,7 +483,7 @@ async function tarjeta(t=nuevo){for(const f of['100px "Great Vibes"','80px "DM S
  CAPAS={arbol:arbolSolo(),dib,des,nom};pinta(10)}
 const entra=(s,a,b)=>Math.min(1,Math.max(0,(s-a)/(b-a)));
 function pinta(s){if(!CAPAS)return;const x=$('#tarjeta').getContext('2d');x.globalAlpha=1;x.fillStyle='#14102e';x.fillRect(0,0,1080,1920);x.drawImage(CAPAS.arbol,0,-50);
- for(const m of MOTAS){const u=(m.y+m.v*s)%1,y=190+u*930,px=m.x+Math.sin(u*14+m.f)*16,d=m.r*7;x.globalAlpha=Math.min(1,u*6,(1-u)*5)*(.65+.35*Math.sin(s*3+m.f*4));x.drawImage(SPR[m.c],px-d/2,y-d/2,d,d)}
+ for(const m of MOTAS){const u=(m.y+m.v*s)%1,y=u*1960-20,px=m.x+Math.sin(u*14+m.f)*26,d=m.r*7;x.globalAlpha=Math.min(1,u*14,(1-u)*14)*(.65+.35*Math.sin(s*3+m.f*4))*(y>1340?.5:1);x.drawImage(SPR[m.c],px-d/2,y-d/2,d,d)}
  for(const[c,a,b]of[[CAPAS.dib,1,2],[CAPAS.des,2.2,3.2],[CAPAS.nom,3.6,4.4]]){const k=entra(s,a,b);if(!k)continue;x.globalAlpha=k*k*(3-2*k);x.drawImage(c,0,(1-k)*18)}x.globalAlpha=1}
 /* el video se graba solo mientras la chica ve su tarjeta, así al tocar el botón ya está listo */
 let archivo=null,video=null,vuelta=0;
