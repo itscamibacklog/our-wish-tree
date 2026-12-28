@@ -440,6 +440,8 @@ const V0=V(0,0,0),espera=ms=>new Promise(r=>setTimeout(r,ms));
  b.onclick=async()=>{on=!on;b.ariaPressed=on;rot.textContent='Música';if(!on){motor?.apaga();return}
   try{if(!motor){if(location.protocol!=='file:'){ctxWeb??=new AudioContext();ctxWeb.resume()}rot.textContent='Cargando';motor=await(carga??=cargar());rot.textContent='Música'}if(on)await motor.prende()}
   catch(e){carga=motor=null;on=false;b.ariaPressed=false;rot.textContent='No cargó';console.warn('No se pudo reproducir la música',e)}};
+ /* la música empieza con el primer toque en la página. Si ese toque es en el botón, el botón ya se encarga */
+ const primero=e=>{document.removeEventListener('click',primero,true);if(!on&&!b.contains(e.target))b.click()};document.addEventListener('click',primero,true);
  document.addEventListener('visibilitychange',()=>{if(motor&&on)motor.pausa(document.hidden)});
  window.musica=()=>({on,modo,...motor?.dato()});window.musicaP=()=>motor?.P}
 /* dibujar */
