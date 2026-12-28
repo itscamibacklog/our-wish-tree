@@ -391,9 +391,9 @@ const uTam={value:.95},minis=new T.Points(gA,new T.ShaderMaterial({uniforms:{uT:
 minis.frustumCulled=false;minis.renderOrder=3;esc.add(minis);
 /* los primeros 40 usan el mismo polvo que los deseos del inicio. Del 41 en adelante, una copia ligera del mismo aspecto */
 const POLVOS=40;
-function pintaMini(k,dib){if(k>=DPOS.length)return;const x0=k%20*CEL,y0=Math.floor(k/20)*CEL,o=CEL/2,l=luz(dib,CEL),D=l.getContext('2d').getImageData(0,0,CEL,CEL).data;
+function pintaMini(k,dib,sombra=1){if(k>=DPOS.length)return;const x0=k%20*CEL,y0=Math.floor(k/20)*CEL,o=CEL/2,l=luz(dib,CEL),D=l.getContext('2d').getImageData(0,0,CEL,CEL).data;
  atx.save();atx.beginPath();atx.rect(x0,y0,CEL,CEL);atx.clip();atx.clearRect(x0,y0,CEL,CEL);atx.translate(x0,y0);
- const g=atx.createRadialGradient(o,o,0,o,o,o);g.addColorStop(0,'rgba(9,18,54,.55)');g.addColorStop(.6,'rgba(9,18,54,.28)');g.addColorStop(1,'rgba(9,18,54,0)');atx.fillStyle=g;atx.fillRect(0,0,CEL,CEL);
+ const g=atx.createRadialGradient(o,o,0,o,o,o);g.addColorStop(0,'rgba(9,18,54,'+.55*sombra+')');g.addColorStop(.6,'rgba(9,18,54,'+.28*sombra+')');g.addColorStop(1,'rgba(9,18,54,0)');atx.fillStyle=g;atx.fillRect(0,0,CEL,CEL);
  atx.shadowColor='#ffb52e';atx.shadowBlur=6;atx.drawImage(l,0,0);atx.shadowBlur=0;
  for(let y=0;y<CEL;y+=3)for(let x=0;x<CEL;x+=3){const i=(y*CEL+x)*4;if(D[i+3]<110)continue;atx.fillStyle='rgb('+D[i]+','+Math.max(D[i+1],215)+','+Math.max(D[i+2],150)+')';atx.beginPath();atx.arc(x+Math.random()*3,y+Math.random()*3,1+Math.random()*.9,0,7);atx.fill()}
  for(let i=0;i<46;i++){const a=Math.random()*6.283,r=CEL*(.30+.17*Math.random());atx.fillStyle='rgba(255,'+Math.round(190+Math.random()*50)+',100,'+(.4+Math.random()*.6)+')';atx.beginPath();atx.arc(o+Math.cos(a)*r,o+Math.sin(a)*r,.7+Math.random()*1.2,0,7);atx.fill()}
@@ -407,7 +407,7 @@ async function verDeseo(u){const d=$('#ver'),fl=$('#flor');d.querySelector('h2')
  if(!u.dib&&u.id){try{u.dib=await dibujoDe(u.id)}catch(err){console.warn(err)}}
  fl.hidden=!u.dib;if(u.dib)retratoPolvo(u.dib,214,fl,pxUI);abrir(d)}
 let avisoT;const avisa=(t,ms=3800)=>{const v=$('#aviso');v.textContent=t;v.classList.add('si');clearTimeout(avisoT);avisoT=setTimeout(()=>v.classList.remove('si'),ms)};
-(async()=>{$('#pedir').disabled=true;try{const r=await fetch(SB_URL+'/rest/v1/deseos?select=id,nombre,deseo,creado_el&order=creado_el.asc&limit=1000',{headers:SB});if(!r.ok)throw Error('lista '+r.status);for(const f of await r.json())dbDeseos.push({id:f.id,n:f.nombre,d:f.deseo,f:fechaDe(f.creado_el),dib:null});poner(INICIO+Math.min(dbDeseos.length,META-INICIO))}
+(async()=>{$('#pedir').disabled=true;if(new URLSearchParams(location.search).has('grabar'))return;try{const r=await fetch(SB_URL+'/rest/v1/deseos?select=id,nombre,deseo,creado_el&order=creado_el.asc&limit=1000',{headers:SB});if(!r.ok)throw Error('lista '+r.status);for(const f of await r.json())dbDeseos.push({id:f.id,n:f.nombre,d:f.deseo,f:fechaDe(f.creado_el),dib:null});poner(INICIO+Math.min(dbDeseos.length,META-INICIO))}
  catch(err){console.warn(err);$('#cuenta').textContent='No pudimos cargar los deseos. Recarga la página en un momento.';return}
  $('#pedir').disabled=dbDeseos.length>=META-INICIO;
  try{const r=await fetch(SB_URL+'/rest/v1/deseos?select=id,dibujo&order=creado_el.asc&limit=1000',{headers:SB});if(!r.ok)throw Error('dibujos '+r.status);const donde=new Map(dbDeseos.map((u,k)=>[u.id,k]));
@@ -509,8 +509,8 @@ if(GRABAR){document.body.classList.add('grabar');
  let espera=false;document.addEventListener('click',()=>{if(espera)return;espera=true;const t0=performance.now(),mira=()=>{if(window.musica?.().dura||performance.now()-t0>6000)inicioG=performance.now();else setTimeout(mira,50)};mira()})}
 /* luz y color que nacen de las hojas y del suelo, solo al grabar */
 const magK={value:0},magH=[];
-if(GRABAR){const copa=B.filter(b=>b[5]===0&&b[2]>-1),C=[[1,.82,.3],[1,.93,.6],[1,.98,.92],[1,.48,.72],[.67,.55,1]],p=[],c=[],d=[],N=movil?1100:2000;
- for(let i=0;i<N;i++){const suelo=i%4===0,col=C[[0,1,2,3,3,3,3,4,4,4][Math.random()*10|0]];
+if(GRABAR){const copa=B.filter(b=>b[5]===0&&b[2]>-1),C=[[1,.74,.2],[1,.82,.3],[1,.9,.5],[1,.96,.74]],p=[],c=[],d=[],N=movil?1100:2000;
+ for(let i=0;i<N;i++){const suelo=i%4===0,col=C[Math.random()*C.length|0];
   if(suelo){const a=Math.random()*6.283,q=1.2+Math.random()*7;p.push(Math.cos(a)*q,.12+Math.random()*.5,Math.sin(a)*q*.6+1)}
   else{const b=copa[Math.random()*copa.length|0],n=V(Math.random()*2-1,Math.random()*2-1,Math.random()).normalize(),q=b[3]*(.9+Math.random()*.4);p.push(b[0]+n.x*q,b[1]+n.y*q*b[4],b[2]+n.z*q+.2)}
   c.push(...col);d.push(Math.random(),.35+Math.random()*Math.random()*1.1,suelo?1:0)}
@@ -519,9 +519,17 @@ if(GRABAR){const copa=B.filter(b=>b[5]===0&&b[2]>-1),C=[[1,.82,.3],[1,.93,.6],[1
   vertexShader:`attribute vec3 col,d;uniform float uT,uPx,magK;varying vec3 vc;varying float al;void main(){vec3 q=position;q.y+=d.z*fract(uT*.07+d.x)*1.1;q.x+=sin(uT*.6+d.x*30.)*.06;vc=col;al=smoothstep(d.x*.7,d.x*.7+.3,magK)*(.55+.45*sin(uT*(1.5+d.x*2.)+d.x*60.));if(d.z>.5)al*=sin(3.1416*fract(uT*.07+d.x));vec4 v=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;gl_PointSize=uPx*.29*d.y/-v.z;}`,
   fragmentShader:`varying vec3 vc;varying float al;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(mix(vc,vec3(1.),smoothstep(.24,0.,r)),clamp((pow(max(1.-r,0.),1.6)*.9+smoothstep(.34,.14,r))*al,0.,1.));}`}));
  m.frustumCulled=false;esc.add(m);
- for(const[x,y,z,t,col,o]of[[0,5.8,-2.5,14,'#ffd66b',.7],[-4.4,5.2,.6,7.5,'#ff5fa8',.6],[4.4,5.8,.6,7.5,'#8f6bff',.65],[-7.5,2.8,0,7,'#ff6fb4',.75],[7.5,2.8,0,7,'#9a74ff',.75],[-3.8,.9,2.5,5.5,'#ff7ab4',.6],[3.8,.9,2.5,5.5,'#9f80ff',.6]]){const h=brillo(x,y,z,t);h.material.depthTest=z<-1;h.material.color.set(col);h.userData.o=o;h.material.opacity=0;magH.push(h)}}
+ for(const[x,y,z,t,col,o]of[[0,5.8,-2.5,14,'#ffd66b',.7],[-4.4,5.2,.6,7,'#ffc84f',.35],[4.4,5.8,.6,7,'#ffc84f',.35],[0,.9,2.5,8,'#ffcf6a',.35]]){const h=brillo(x,y,z,t);h.material.depthTest=z<-1;h.material.color.set(col);h.userData.o=o;h.material.opacity=0;magH.push(h)}}
+/* al grabar, el árbol se llena hasta 400 con dibujos de muestra. No se guardan ni se leen los deseos reales */
+/* trazo dorado y limpio sobre una sombra azul, para que se distinga cada uno entre tantos */
+if(GRABAR){EJ.forEach(([n,d,dib],i)=>{const x0=i%20*CEL,y0=Math.floor(i/20)*CEL,o=CEL/2,l=luz(dibEj(dib,i),CEL);atx.save();atx.translate(x0,y0);
+  const g=atx.createRadialGradient(o,o,0,o,o,o);g.addColorStop(0,'rgba(40,24,6,.32)');g.addColorStop(.62,'rgba(40,24,6,.18)');g.addColorStop(1,'rgba(40,24,6,0)');atx.fillStyle=g;atx.fillRect(0,0,CEL,CEL);
+  const t=lienzo(CEL),x=t.getContext('2d');x.drawImage(l,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff1b8';x.fillRect(0,0,CEL,CEL);
+  atx.shadowColor='#ffae1f';atx.shadowBlur=7;const q=CEL*.96,m=(CEL-q)/2;atx.drawImage(t,m,m,q,q);atx.shadowBlur=0;atx.drawImage(t,m,m,q,q);atx.drawImage(t,m+1.5,m,q,q);atx.drawImage(t,m,m+1.5,q,q);atx.restore()});
+ for(let k=EJ.length;k<DPOS.length;k++){const j=Math.random()*EJ.length|0;atx.drawImage(atl,j%20*CEL,Math.floor(j/20)*CEL,CEL,CEL,k%20*CEL,Math.floor(k/20)*CEL,CEL,CEL)}
+ txA.needsUpdate=true;uTam.value=.52}
 function faseG(){const t=inicioG===null?0:(performance.now()-inicioG)/1000%CICLO,k=ss(t,1.5,10)*(1-ss(t,15.5,CICLO));
- deseos.forEach((m,i)=>m.userData.fuera=k<=.03+.85*((i*7)%deseos.length)/deseos.length);gA.setDrawRange(0,Math.floor(Math.min(dbDeseos.length,DPOS.length)*k));magK.value=k;magH.forEach(h=>h.material.opacity=h.userData.o*k);return{t,k}}
+ deseos.forEach((m,i)=>m.userData.fuera=k<=.03+.85*((i*7)%deseos.length)/deseos.length);gA.setDrawRange(0,Math.floor(DPOS.length*k));magK.value=k;magH.forEach(h=>h.material.opacity=h.userData.o*k);return{t,k}}
 function grabando({t,k}){const p=cam.position.clone(),q=cam.quaternion.clone(),o=ctl.target;
  cam.position.sub(o).applyAxisAngle(V(0,1,0),.34*Math.sin(t/CICLO*Math.PI*2)).add(o);cam.lookAt(o);cam.updateMatrixWorld();ren.render(esc,cam);cam.position.copy(p);cam.quaternion.copy(q);
 }
