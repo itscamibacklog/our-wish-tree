@@ -6,7 +6,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="48x48"><link rel="icon" type="image/png" href="icon.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <title>El árbol de los deseos</title>
 <meta name="description" content="El árbol se está quedando sin polvo mágico. Deja tu deseo para 2027 y ayúdanos a encenderlo.">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display:ital@0;1&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Great+Vibes&family=DM+Serif+Display:ital@0;1&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
 html{overflow:hidden}body{height:100dvh;overflow:hidden;background:#0a1030;font-family:"DM Sans",sans-serif;color:#faf4d4}
@@ -456,32 +456,47 @@ $('#enviar').onclick=async()=>{const n=$('#nom').value.trim(),d=$('#des').value.
  nuevo={n,d,f:fechaDe(fila.creado_el),dib:dibu};dbDeseos.push({id:fila.id,n,d,f:nuevo.f});$('#d1').close();limpiar();$('#nom').value=$('#des').value='';
  const k=dbDeseos.length-1,m=sumar(n,d,nuevo.dib,DPOS[k],true,nuevo.f);m.userData.mio=true;m.userData.nace=reloj;$('#pedir').disabled=true;await espera(quieto?200:3300);
  poner(INICIO+dbDeseos.length);m.userData.mio=false;m.userData.db=true;if(k<POLVOS)verMinis(dbDeseos.length);else setTimeout(()=>{agrega(k,dibu);verMinis(dbDeseos.length);m.userData.fuera=true;setTimeout(()=>{esc.remove(m);deseos.splice(deseos.indexOf(m),1)},1500)},1800);pulso=1;const v=$('#aviso');v.textContent='Gracias a ti, un hada volvió a volar';v.classList.add('si');await espera(quieto?2500:3800);v.classList.remove('si');await espera(700);
- await tarjeta();$('#nota').textContent='';$('#pedir').disabled=dbDeseos.length>=META-INICIO;abrir($('#d3'))};
+ await tarjeta();$('#nota').textContent='';$('#pedir').disabled=dbDeseos.length>=META-INICIO;abrir($('#d3'));animar()};
 
 /* tarjeta para compartir, con el árbol real de fondo */
 function foto(mira=1.7,lejos=33){const p=cam.position.clone(),o=ctl.target.clone(),v=[U.uL.value,U.uA.value,U.uPx.value,n1.material.opacity,n2.material.opacity];ren.setPixelRatio(1);ren.setSize(1080,1920,false);cam.aspect=1080/1920;cam.position.set(.8,6.2,lejos);cam.lookAt(0,mira,0);cam.updateProjectionMatrix();
  U.uL.value=.95;U.uA.value=.42;U.uPx.value=1920/(2*Math.tan(cam.fov*Math.PI/360));n1.material.opacity=1;n2.material.opacity=.5;const ocultos=deseos.filter(m=>m.visible);ocultos.forEach(m=>m.visible=false);minis.visible=false;ren.render(esc,cam);const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').drawImage(ren.domElement,0,0);
  ocultos.forEach(m=>m.visible=true);minis.visible=true;[U.uL.value,U.uA.value,U.uPx.value,n1.material.opacity,n2.material.opacity]=v;cam.position.copy(p);ctl.target.copy(o);ren.setPixelRatio(dpr);medir();return c}
 function renglones(x,t,w){const L=[];let l='';for(const p of t.split(/\s+/)){if(l&&x.measureText(l+' '+p).width>w){L.push(l);l=p}else l=l?l+' '+p:p}L.push(l);return L}
-/* tarjeta: el árbol arriba, el deseo al centro y el nombre grande en la banda rosa */
-async function tarjeta(t=nuevo){for(const f of['80px "DM Serif Display"','italic 80px "DM Serif Display"','500 40px "DM Sans"'])await document.fonts.load(f);
- const c=$('#tarjeta'),x=c.getContext('2d'),FD='"DM Serif Display"',may=v=>v.charAt(0).toUpperCase()+v.slice(1);
- const txt=(v,px,py,font,col,w)=>{x.font=font;x.fillStyle=col;x.textAlign='center';x.fillText(v,px,py,w)};
- x.drawImage(foto(.8,32),0,0);
- const curva=()=>{x.beginPath();x.moveTo(0,1300);x.quadraticCurveTo(540,1150,1080,1300)};
- curva();x.lineTo(1080,1920);x.lineTo(0,1920);x.fillStyle='#fff5ea';x.fill();curva();x.strokeStyle='#e0a246';x.lineWidth=7;x.stroke();
- x.drawImage(retratoPolvo(t.dib,430,document.createElement('canvas'),1),405,1085,270,270);
- const partes=[['Mi deseo para ','italic 400 54px '+FD,'#8a4a34'],['2027','400 66px '+FD,'#660005'],[' es','italic 400 54px '+FD,'#8a4a34']];
- let px=540-partes.reduce((n,[v,f])=>{x.font=f;return n+x.measureText(v).width},0)/2;x.textAlign='left';for(const[v,f,col]of partes){x.font=f;x.fillStyle=col;x.fillText(v,px,1400);px+=x.measureText(v).width}
- let z=104,L;do{x.font='400 '+z+'px '+FD;L=renglones(x,may(t.d),940);z-=4}while((L.length>3||L.length*(z+4)*1.08>215)&&z>40);z+=4;
- const alto=z*1.06,y0=1548-(L.length-1)*alto/2+z*.18;L.forEach((v,i)=>txt(v,540,y0+i*alto,'400 '+z+'px '+FD,'#660005',980));
- x.fillStyle='#f0b8cc';x.fillRect(0,1668,1080,252);
- txt(may(t.n),540,1776,'400 100px '+FD,'#660005',980);txt(fecha(t.f),540,1826,'400 32px "DM Sans"','#660005');
- txt('El árbol de los deseos  ·  '+(LINK?LINK.replace(/^https?:\/\//,''):'aquí irá el link'),540,1891,'500 28px "DM Sans"','#660005',1000)}
+/* tarjeta en video, minimalista. El árbol solo, un poco de polvo y el deseo. El cuadro final tiene todo */
+const DURA=6.5,COLM=['#ffe08a','#ffc84f','#f8b8cc','#aad6ff','#fff8ef'];
+const capa=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;return c};
+const MOTAS=Array.from({length:110},()=>({x:200+Math.random()*680,y:Math.random(),v:.05+Math.random()*.08,r:2+Math.random()*2.8,c:Math.random()*5|0,f:Math.random()*6.3}));
+const SPR=COLM.map(col=>{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d'),g=x.createRadialGradient(24,24,0,24,24,24);g.addColorStop(0,'#fff');g.addColorStop(.18,col);g.addColorStop(.42,col+'55');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(0,0,48,48);return c});
+/* el árbol sin paisaje: se ocultan el cielo, las montañas, el agua y lo demás */
+function arbolSolo(){const SI=new Set([6,7,8,17,18,19,20,21,24,25,26,27,28,29]),antes=esc.children.map(o=>o.visible),col=ren.getClearColor(new T.Color()),al=ren.getClearAlpha();
+ esc.children.forEach((o,i)=>{if(!SI.has(i))o.visible=false});ren.setClearColor(0x14102e,1);const f=foto(1.6,56);ren.setClearColor(col,al);esc.children.forEach((o,i)=>o.visible=antes[i]);
+ const c=capa(),x=c.getContext('2d');x.beginPath();x.rect(222,380,690,600);x.rect(305,980,540,200);x.clip();x.drawImage(f,0,0);return c}
+let CAPAS=null;
+async function tarjeta(t=nuevo){for(const f of['100px "Great Vibes"','80px "DM Serif Display"','italic 80px "DM Serif Display"','500 40px "DM Sans"'])await document.fonts.load(f);
+ const FD='"DM Serif Display"',may=v=>v.charAt(0).toUpperCase()+v.slice(1);
+ const texto=()=>{const c=capa(),x=c.getContext('2d');x.textAlign='center';return[c,x]},en=(x,v,y,font,col)=>{x.font=font;x.fillStyle=col;x.fillText(v,540,y,980)};
+ const[dib,xd]=texto();{const l=luz(t.dib,300);xd.shadowColor='#ffb52e';xd.shadowBlur=26;xd.drawImage(l,430,1070,220,220);xd.shadowBlur=8;xd.drawImage(l,430,1070,220,220);xd.shadowBlur=0;
+  for(let i=0;i<45;i++){const a=Math.random()*6.283,q=105+Math.random()*55;xd.globalAlpha=.3+Math.random()*.55;xd.fillStyle=COLM[i%2];xd.beginPath();xd.arc(540+Math.cos(a)*q,1180+Math.sin(a)*q*.85,1+Math.random()*2.2,0,7);xd.fill()}}
+ const[des,xs]=texto();en(xs,'Mi deseo para 2027',1405,'96px "Great Vibes"','#f8d9e4');{let z=64,L;do{xs.font='400 '+z+'px '+FD;L=renglones(xs,may(t.d),920);z-=2}while((L.length>3||L.length*(z+2)*1.16>215)&&z>36);z+=2;const alto=z*1.16,y0=1548-(L.length-1)*alto/2+z*.3;L.forEach((v,i)=>en(xs,v,y0+i*alto,'400 '+z+'px '+FD,'#fff8ef'))}
+ const[nom,xn]=texto();en(xn,may(t.n),1715,'italic 76px '+FD,'#ffe99a');en(xn,fecha(t.f)+'  ·  '+LINK.replace(/^https?:\/\//,''),1792,'500 29px "DM Sans"','#b9a9c9');
+ CAPAS={arbol:arbolSolo(),dib,des,nom};pinta(10)}
+const entra=(s,a,b)=>Math.min(1,Math.max(0,(s-a)/(b-a)));
+function pinta(s){if(!CAPAS)return;const x=$('#tarjeta').getContext('2d');x.globalAlpha=1;x.fillStyle='#14102e';x.fillRect(0,0,1080,1920);x.drawImage(CAPAS.arbol,0,-50);
+ for(const m of MOTAS){const u=(m.y+m.v*s)%1,y=190+u*930,px=m.x+Math.sin(u*14+m.f)*16,d=m.r*7;x.globalAlpha=Math.min(1,u*6,(1-u)*5)*(.65+.35*Math.sin(s*3+m.f*4));x.drawImage(SPR[m.c],px-d/2,y-d/2,d,d)}
+ for(const[c,a,b]of[[CAPAS.dib,1,2],[CAPAS.des,2.2,3.2],[CAPAS.nom,3.6,4.4]]){const k=entra(s,a,b);if(!k)continue;x.globalAlpha=k*k*(3-2*k);x.drawImage(c,0,(1-k)*18)}x.globalAlpha=1}
+/* el video se graba solo mientras la chica ve su tarjeta, así al tocar el botón ya está listo */
+let archivo=null,video=null,vuelta=0;
 const png=()=>new Promise(r=>$('#tarjeta').toBlob(b=>r(new File([b],'mi-deseo-2027.png',{type:'image/png'})),'image/png'));
-$('#bajar').onclick=async()=>{const f=await png(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+function animar(){const lienzoT=$('#tarjeta'),yo=++vuelta;video=null;let grab=null,listo;archivo=new Promise(r=>listo=r);const entrega=f=>{video=f;listo(f)};
+ const tipo=window.MediaRecorder&&lienzoT.captureStream&&['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ pinta(0);if(tipo)try{const partes=[];grab=new MediaRecorder(lienzoT.captureStream(30),{mimeType:tipo,videoBitsPerSecond:8e6});grab.ondataavailable=e=>e.data.size&&partes.push(e.data);
+  grab.onstop=async()=>{if(yo!==vuelta)return;const t=tipo.split(';')[0],b=new Blob(partes,{type:t});entrega(b.size?new File([b],'mi-deseo-2027.'+(t==='video/mp4'?'mp4':'webm'),{type:t}):await png())};grab.start()}catch(e){console.warn(e);grab=null}
+ const t0=performance.now(),paso=t=>{if(yo!==vuelta||!$('#d3').open){if(grab?.state==='recording')grab.stop();return}const s=Math.max(0,(t-t0)/1000);pinta(s);if(grab?.state==='recording'&&s>=DURA)grab.stop();requestAnimationFrame(paso)};
+ requestAnimationFrame(paso);if(!grab){pinta(10);png().then(entrega)}}
+$('#bajar').onclick=async()=>{if(!video)nota('Preparando tu video, un momentito 🎬',8000);const f=await archivo,a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);nota(f.type.startsWith('video')?'¡Video descargado! 🎬':'¡Imagen descargada! 🌸')};
 let notaT;const nota=(t,ms=4500)=>{$('#nota').textContent=t;clearTimeout(notaT);notaT=setTimeout(()=>$('#nota').textContent='',ms)};
-$('#invitar').onclick=async()=>{const t='Yo ya pedí mi deseo de Año Nuevo 🥂🌙\nPide el tuyo y empezamos el 2027 juntas 🌸';const f=matchMedia('(pointer:coarse)').matches&&await png();if(f&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:LINK?t+'\n👉 '+LINK:t})}catch{}return}
+$('#invitar').onclick=async()=>{const t='Yo ya pedí mi deseo de Año Nuevo 🥂🌙\nPide el tuyo y empezamos el 2027 juntas 🌸';const movil=matchMedia('(pointer:coarse)').matches&&!!navigator.share;if(movil&&!video){nota('Tu video se está preparando, toca otra vez en unos segundos 🎬');return}const f=movil&&video;if(f&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:LINK?t+'\n👉 '+LINK:t})}catch{}return}
  if(!LINK){$('#nota').textContent='El link se copiará aquí cuando la página sea pública';return}try{await navigator.clipboard.writeText(t+'\n👉 '+LINK);nota('¡Mensaje copiado! 💌 Pégalo en el chat con tu amiga')}catch{nota('Copia este link 👉 '+LINK,12000)}};
 
 const titulo=$('h1'),VT=V(0,0,0);let reloj=0,ant=performance.now(),lentos=0;
@@ -492,8 +507,8 @@ function cuadro(t){const dt=Math.min((t-ant)/1000,.1);ant=t;reloj+=dt;if(dt>.042
  deseos.forEach((m,i)=>{const u=m.userData,ver=!u.fuera;u.s+=((ver?1:0)-u.s)*Math.min(1,dt*2.5);const b=u.aire?.16:.05;V0.set(u.x+(u.aire?Math.sin(r*.35+i*2)*.12:0),u.y+Math.sin(r*.7+i)*b,u.z);
   if(u.nace!==undefined&&!quieto){const k=Math.min(1,(reloj-u.nace)/3.4),e=k*k*(3-2*k);if(k<1){const c=curva.getPoint((12.1-10*e)/TR);c.y+=.55;c.z+=.5;V0.lerp(c,1-ss(k,.55,1))}}
   m.position.copy(V0);m.quaternion.setFromEuler(GIRO.set(0,0,u.gz*.6)).premultiply(cam.quaternion);const tam=u.mio?1.22:u.db?uTam.value:.98;u.t=u.t===undefined?tam:u.t+(tam-u.t)*Math.min(1,dt*1.5);m.scale.setScalar(Math.max(.001,u.s*u.t));u.uAb.value=u.nace!==undefined&&!quieto?ss(reloj-u.nace,2.4,4.4):ss(u.s,.3,.95);u.tr.material.opacity=.5*ss(u.uAb.value,.65,1);u.tr.material.rotation=u.gz*.6;m.visible=u.s>.02});
- ctl.update();cam.updateMatrixWorld();VT.set(0,11.75,0).project(cam);titulo.style.transform='translateY(calc('+Math.max(innerWidth>700?30:innerHeight<720?104:118,(1-VT.y)/2*innerHeight).toFixed(1)+'px - 50%))';ren.render(esc,cam);requestAnimationFrame(cuadro)}
-window.boceto={campanilla,tarjeta,agrega,foto,marco,retratoPolvo,luz,lienzo,pintaMini,verMinis,dbDeseos,EJ,dibEj,abrir,esc,deseos,ren,cam,ctl,poner,get dpr(){return dpr}};requestAnimationFrame(cuadro);
+ ctl.update();cam.updateMatrixWorld();VT.set(0,11.75,0).project(cam);titulo.style.transform='translateY(calc('+Math.max(innerWidth>700?30:innerHeight<720?104:118,(1-VT.y)/2*innerHeight).toFixed(1)+'px - 50%))';if(!$('#d3').open)ren.render(esc,cam);requestAnimationFrame(cuadro)}
+window.boceto={animar,pinta,get video(){return video},campanilla,tarjeta,agrega,foto,marco,retratoPolvo,luz,lienzo,pintaMini,verMinis,dbDeseos,EJ,dibEj,abrir,esc,deseos,ren,cam,ctl,poner,get dpr(){return dpr}};requestAnimationFrame(cuadro);
 </script>
 </body>
 </html>
