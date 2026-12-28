@@ -385,10 +385,22 @@ const DPOS=(()=>{const usados=EJ.map((_,i)=>i<7?[HON[i][0]*1.02,HON[i][1]+.47]:[
  for(let i=0;i<META-EJ.length;i++){let mejor,md=-1;for(let j=0;j<24;j++){const c=cand();let d=99;for(const q of usados)d=Math.min(d,(q[0]-c[0])**2+(q[1]-c[1])**2);if(d>md){md=d;mejor=c}}usados.push(mejor);P.push([mejor[0],mejor[1],2.5+rr(0,.5)])}return P})();
 const CEL=96,atl=lienzo(CEL*20),atx=atl.getContext('2d'),txA=new T.CanvasTexture(atl);txA.flipY=false;
 const gA=new T.BufferGeometry();gA.setAttribute('position',new T.Float32BufferAttribute(DPOS.flat(),3));gA.setAttribute('ix',new T.Float32BufferAttribute(DPOS.map((_,i)=>i),1));gA.setDrawRange(0,0);
-const uTam={value:.95},minis=new T.Points(gA,new T.ShaderMaterial({uniforms:{uT:U.uT,uPx:U.uPx,uTam,uAt:{value:txA}},transparent:true,depthWrite:false,
- vertexShader:'attribute float ix;uniform float uT,uPx,uTam;varying float i;void main(){i=ix;vec3 p=position;p.y+=sin(uT*.7+ix)*.04;vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=uPx*uTam/-v.z;}',
+const uTam={value:.95},minis=new T.Points(gA,new T.ShaderMaterial({uniforms:{uT:U.uT,uPx:U.uPx,uTam,uAt:{value:txA}},transparent:true,depthWrite:false,depthTest:false,
+ vertexShader:'attribute float ix;uniform float uT,uPx,uTam;varying float i;void main(){i=ix;vec3 p=position;p.y+=sin(uT*.7+ix)*.04;vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=uPx*uTam*(.68+.64*fract(ix*.618))/-v.z;}',
  fragmentShader:'uniform sampler2D uAt;varying float i;void main(){float k=floor(i+.5);vec4 c=texture2D(uAt,(vec2(mod(k,20.),floor(k/20.))+gl_PointCoord)/20.);if(c.a<.02)discard;gl_FragColor=c;}'}));
 minis.frustumCulled=false;minis.renderOrder=3;esc.add(minis);
+/* los deseos se reparten por toda la pantalla, sobre el árbol, a los costados y abajo, dejando libre el título y el botón */
+const CERCA=2.8,GIRA=new URLSearchParams(location.search).has('grabar');let anchoR=0;
+const zona=()=>({x:.95,abajo:GIRA?-.93:-1+2*(innerWidth<700?.27:.21),arriba:GIRA?.68:.66});
+function reparte(){ctl.update();cam.updateMatrixWorld();anchoR=innerWidth;const Z=zona(),w=innerWidth/2,h=innerHeight/2,d=cam.position.distanceTo(ctl.target),frente=cam.getWorldDirection(new T.Vector3());
+ let sd=7;const az=()=>(sd=sd*16807%2147483647)/2147483647,usados=deseos.slice(0,EJ.length).map(m=>{const v=V(m.userData.x,m.userData.y,m.userData.z).project(cam);return[v.x*w,v.y*h]});
+ for(let i=0;i<DPOS.length;i++){let mejor,md=-1;for(let j=0;j<20;j++){const x=(az()*2-1)*Z.x,y=Z.abajo+az()*(Z.arriba-Z.abajo),c=[x*w,y*h];let m=1e12;for(const q of usados){const e=(q[0]-c[0])**2+(q[1]-c[1])**2;if(e<m){m=e;if(m<=md)break}}if(m>md){md=m;mejor=c}}
+  usados.push(mejor);const v=V(mejor[0]/w,mejor[1]/h,.5).unproject(cam).sub(cam.position).normalize();v.multiplyScalar((d-CERCA)/v.dot(frente)).add(cam.position);DPOS[i]=[v.x,v.y,v.z]}
+ gA.attributes.position.array.set(DPOS.flat());gA.attributes.position.needsUpdate=true;deseos.forEach(m=>{const u=m.userData;if(u.k!==undefined)[u.x,u.y,u.z]=DPOS[u.k]})}
+/* mientras más deseos, un poco más pequeños */
+function tamano(n){const Z=zona(),alto=innerHeight*(Z.arriba-Z.abajo)/2,px=Math.min(64,Math.max(15,Math.sqrt(innerWidth*alto/Math.max(1,n))*.82));
+ return px*(cam.position.distanceTo(ctl.target)-CERCA)/(innerHeight/(2*Math.tan(cam.fov*Math.PI/360)))}
+reparte();addEventListener('resize',()=>{if(Math.abs(innerWidth-anchoR)>80){reparte();if(!GIRA)verMinis(dbDeseos.length)}else gA.attributes.position.needsUpdate=true});
 /* los primeros 40 usan el mismo polvo que los deseos del inicio. Del 41 en adelante, una copia ligera del mismo aspecto */
 const POLVOS=40;
 function pintaMini(k,dib,sombra=1){if(k>=DPOS.length)return;const x0=k%20*CEL,y0=Math.floor(k/20)*CEL,o=CEL/2,l=luz(dib,CEL),D=l.getContext('2d').getImageData(0,0,CEL,CEL).data;
@@ -399,8 +411,8 @@ function pintaMini(k,dib,sombra=1){if(k>=DPOS.length)return;const x0=k%20*CEL,y0
  for(let i=0;i<46;i++){const a=Math.random()*6.283,r=CEL*(.30+.17*Math.random());atx.fillStyle='rgba(255,'+Math.round(190+Math.random()*50)+',100,'+(.4+Math.random()*.6)+')';atx.beginPath();atx.arc(o+Math.cos(a)*r,o+Math.sin(a)*r,.7+Math.random()*1.2,0,7);atx.fill()}
  atx.restore();txA.needsUpdate=true}
 /* pone en el árbol el deseo guardado número k */
-function agrega(k,dib){if(k>=DPOS.length)return;const u=dbDeseos[k];u.dib??=dib;if(k<POLVOS){const m=sumar(u.n,u.d,dib,DPOS[k],true,u.f);m.userData.db=true}else pintaMini(k,dib)}
-function verMinis(n){gA.setDrawRange(0,Math.min(n,DPOS.length));uTam.value=Math.min(.95,Math.max(.38,Math.sqrt(46/Math.max(1,n))*1.05))}
+function agrega(k,dib){if(k>=DPOS.length)return;const u=dbDeseos[k];u.dib??=dib;if(k<POLVOS){const m=sumar(u.n,u.d,dib,DPOS[k],true,u.f);m.userData.db=true;m.userData.k=k}else pintaMini(k,dib)}
+function verMinis(n){gA.setDrawRange(0,Math.min(n,DPOS.length));uTam.value=Math.min(1,tamano(n))}
 const aLienzo=async(s,n)=>{const img=new Image();img.src=s;await img.decode();const c=lienzo(n);c.getContext('2d').drawImage(img,0,0,n,n);return c};
 /* abre el deseo al tocar su lucecita o su flor. El dibujo se baja solo cuando hace falta */
 async function verDeseo(u){const d=$('#ver'),fl=$('#flor');d.querySelector('h2').textContent=u.d;d.querySelector('p').textContent=u.n;d.querySelector('time').textContent=fecha(u.f);
@@ -457,7 +469,7 @@ function recorte(){const d=dx.getImageData(0,0,540,400).data;let a=540,b=400,c=0
 $('#pedir').onclick=()=>{$('#err').textContent='';abrir($('#d1'))};
 $('#enviar').onclick=async()=>{const n=$('#nom').value.trim(),d=$('#des').value.trim(),e=!hay?'Dibuja algo pequeñito primero':!d?'Falta tu deseo':!n?'Falta tu primer nombre':sucio(d)||sucio(n)?'Cambia alguna palabra, por favor':'';$('#err').textContent=e;if(e)return;const dibu=recorte();$('#enviar').disabled=true;$('#err').textContent='Enviando tu deseo...';let fila;try{fila=await guardar({nombre:n,deseo:d,dibujo:(c=>(c.getContext('2d').drawImage(dibu,0,0,200,200),c.toDataURL('image/webp',.85)))(lienzo(200))})}catch(err){console.warn(err);$('#enviar').disabled=false;$('#err').textContent='No se pudo guardar. Revisa tu conexión e intenta otra vez.';return}$('#enviar').disabled=false;
  nuevo={n,d,f:fechaDe(fila.creado_el),dib:dibu};dbDeseos.push({id:fila.id,n,d,f:nuevo.f});$('#d1').close();limpiar();$('#nom').value=$('#des').value='';
- const k=dbDeseos.length-1,m=sumar(n,d,nuevo.dib,DPOS[k],true,nuevo.f);m.userData.mio=true;m.userData.nace=reloj;$('#pedir').disabled=true;await espera(quieto?200:3300);
+ const k=dbDeseos.length-1,m=sumar(n,d,nuevo.dib,DPOS[k],true,nuevo.f);m.userData.mio=true;m.userData.k=k;m.userData.nace=reloj;$('#pedir').disabled=true;await espera(quieto?200:3300);
  poner(INICIO+dbDeseos.length);m.userData.mio=false;m.userData.db=true;if(k<POLVOS)verMinis(dbDeseos.length);else setTimeout(()=>{agrega(k,dibu);verMinis(dbDeseos.length);m.userData.fuera=true;setTimeout(()=>{esc.remove(m);deseos.splice(deseos.indexOf(m),1)},1500)},1800);pulso=1;const v=$('#aviso');v.textContent='Gracias a ti, un hada volvió a volar';v.classList.add('si');await espera(quieto?2500:3800);v.classList.remove('si');await espera(700);
  await tarjeta();$('#nota').textContent='';$('#pedir').disabled=dbDeseos.length>=META-INICIO;abrir($('#d3'));animar()};
 
@@ -503,7 +515,7 @@ $('#invitar').onclick=async()=>{const t='Yo ya pedí mi deseo de Año Nuevo 🥂
  if(!LINK){$('#nota').textContent='El link se copiará aquí cuando la página sea pública';return}try{await navigator.clipboard.writeText(t+'\n👉 '+LINK);nota('¡Mensaje copiado! 💌 Pégalo en el chat con tu amiga')}catch{nota('Copia este link 👉 '+LINK,12000)}};
 
 /* modo grabación, solo con ?grabar en el link. Apagado, se enciende girando un poco, queda brillando y se repite. No guarda nada */
-const GRABAR=new URLSearchParams(location.search).has('grabar'),CICLO=18;let inicioG=null;
+const GRABAR=new URLSearchParams(location.search).has('grabar'),CICLO=21;let inicioG=null;
 if(GRABAR){document.body.classList.add('grabar');
  /* espera a que la música cargue para que árbol y canción empiecen juntos */
  let espera=false;document.addEventListener('click',()=>{if(espera)return;espera=true;const t0=performance.now(),mira=()=>{if(window.musica?.().dura||performance.now()-t0>6000)inicioG=performance.now();else setTimeout(mira,50)};mira()})}
@@ -527,9 +539,9 @@ if(GRABAR){EJ.forEach(([n,d,dib],i)=>{const x0=i%20*CEL,y0=Math.floor(i/20)*CEL,
   const t=lienzo(CEL),x=t.getContext('2d');x.drawImage(l,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#fff1b8';x.fillRect(0,0,CEL,CEL);
   atx.shadowColor='#ffae1f';atx.shadowBlur=7;const q=CEL*.96,m=(CEL-q)/2;atx.drawImage(t,m,m,q,q);atx.shadowBlur=0;atx.drawImage(t,m,m,q,q);atx.drawImage(t,m+1.5,m,q,q);atx.drawImage(t,m,m+1.5,q,q);atx.restore()});
  for(let k=EJ.length;k<DPOS.length;k++){const j=Math.random()*EJ.length|0;atx.drawImage(atl,j%20*CEL,Math.floor(j/20)*CEL,CEL,CEL,k%20*CEL,Math.floor(k/20)*CEL,CEL,CEL)}
- txA.needsUpdate=true;uTam.value=.52}
-function faseG(){const t=inicioG===null?0:(performance.now()-inicioG)/1000%CICLO,k=ss(t,1.5,10)*(1-ss(t,15.5,CICLO));
- deseos.forEach((m,i)=>m.userData.fuera=k<=.03+.85*((i*7)%deseos.length)/deseos.length);gA.setDrawRange(0,Math.floor(DPOS.length*k));magK.value=k;magH.forEach(h=>h.material.opacity=h.userData.o*k);return{t,k}}
+ txA.needsUpdate=true;uTam.value=tamano(META)}
+function faseG(){const t=inicioG===null?0:(performance.now()-inicioG)/1000%CICLO,k=ss(t,1.5,13)*(1-ss(t,18.5,CICLO));
+ deseos.forEach((m,i)=>m.userData.fuera=k<=.03+.85*((i*7)%deseos.length)/deseos.length);gA.setDrawRange(0,Math.floor(DPOS.length*k**1.35));magK.value=k;magH.forEach(h=>h.material.opacity=h.userData.o*k);return{t,k}}
 function grabando({t,k}){const p=cam.position.clone(),q=cam.quaternion.clone(),o=ctl.target;
  cam.position.sub(o).applyAxisAngle(V(0,1,0),.34*Math.sin(t/CICLO*Math.PI*2)).add(o);cam.lookAt(o);cam.updateMatrixWorld();ren.render(esc,cam);cam.position.copy(p);cam.quaternion.copy(q);
 }
