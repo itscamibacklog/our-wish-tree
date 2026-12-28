@@ -70,7 +70,7 @@ body.grabar{cursor:none}body.grabar footer,body.grabar #musica{display:none}body
 <script type="module">
 import * as T from 'three';
 /* === Lo que Cami puede cambiar === */
-const META=85,CUPO=400;      // deseos para encender todo el árbol
+const META=70,CUPO=400;      // deseos para encender todo el árbol
 const VOLUMEN=.35;   // música de fondo, de 0 a 1
 const LINK='https://our-wish-tree.vercel.app';   // link público
 const PRUEBA=false;   // barra para probar la luz. true solo para pruebas
@@ -276,7 +276,7 @@ const EJ=[
 ['Fiorella','Que mi mamá esté siempre sanita',[[RO,3.5,'M38 16Q52 18 48 32Q38 42 28 32Q24 18 38 16ZM38 38L36 70L24 98M36 70L48 98M37 50L16 62M37 50L60 62M84 32Q96 34 92 46Q82 54 74 46Q72 34 84 32ZM83 52L70 80L98 78ZM78 80V98M90 80L92 98M82 58L60 62M84 58L104 66'],[RO,3.6,'M34 26h1M42 26h1M80 40h1M88 40h1'],[RO,2.4,'M34 33Q38 37 43 32M80 46Q84 49 88 45']]],
 ['Mafer','Aprender a nadar y perderle el miedo al mar',[[DO,4,'M18 54Q48 18 84 50L108 32L104 76L84 58Q50 92 18 54ZM50 38Q58 52 50 70M62 38Q68 52 62 70'],[DO,7,'M36 48h1'],[RS,4,'M8 34Q4 28 10 26M14 20Q8 12 16 10']]],
 ['Rosa','Dormir ocho horas sin culpa',[[CH,3.3,'M50 26Q86 22 88 58Q84 94 48 92Q14 88 16 54Q20 28 50 26ZM30 52L46 54M60 54L76 50M44 76L62 75M88 26H100L90 40H102M102 6H112L103 17H114'],[RS,3.3,'M30 60Q38 68 46 61M60 61Q69 68 76 58M33 64Q39 70 45 65M62 65Q69 71 74 63']]],
-['Alejandra','Ganar una beca para estudiar ingeniería en la universidad',[[RO,4,'M8 44L62 18L114 40L60 66ZM32 58V80Q60 96 88 76V54'],[RO,5,'M22 44L64 26M34 50L78 30M46 56L92 35M56 62L104 40'],[DO,4,'M104 44L106 78M100 78L98 94M106 78V96M110 78L114 92']]],
+['Alejandra','Ganar una beca para estudiar ingeniería en la universidad',[[RO,4.6,'M9 43Q34 30 61 19Q88 29 113 41Q88 52 62 64Q35 54 9 43ZM33 54Q31 68 33 79Q60 97 88 78Q90 66 89 53'],[DO,4.2,'M61 41Q84 43 99 52Q101 66 100 80M100 80L93 100M100 80L101 103M100 80L109 98'],[DO,6,'M61 41h1']]],
 ['Nicole','Elegirme a mí primero',[[RS,3.8,'M50 32Q40 6 58 8Q74 10 64 32Q90 16 94 32Q94 46 70 44Q92 60 78 68Q64 70 60 50Q50 74 36 64Q28 52 48 44Q22 44 24 30Q30 18 50 32Z'],[DO,5,'M52 38Q58 32 64 38Q64 46 57 46Q50 44 52 38ZM55 40L62 41'],[CH,3.8,'M60 68Q66 86 56 106M60 90Q80 88 82 74Q64 74 60 90']]]];
 const AIRE=[[-3.5,6.1,2.3],[3.4,6.3,2.2],[4.35,3,2.1]];
 /* dibuja y tuerce el trazo, como pulso de dedo */
@@ -310,14 +310,14 @@ const POLF='varying vec4 q;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>
 function luz(dib,M){const Q=dib.width,W=dib.height,D=dib.getContext('2d').getImageData(0,0,Q,W).data;let a=Q,b=W,e=0,f=0;for(let i=0;i<Q*W;i++)if(D[i*4+3]>60){const x=i%Q,y=i/Q|0;a=Math.min(a,x);e=Math.max(e,x);b=Math.min(b,y);f=Math.max(f,y)}
  const c=lienzo(M),x=c.getContext('2d',{willReadFrequently:true});if(e<=a&&f<=b)return c;const t=Math.max(e-a,f-b,Q*.2)*1.04,k=M*.8/t;x.drawImage(dib,a+(e-a)/2-t/2,b+(f-b)/2-t/2,t,t,M*.1,M*.1,M*.8,M*.8);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,244,205,.74)';x.fillRect(0,0,M,M);return c}
 function polvo(dib){const M=128,c=luz(dib,M),x=c.getContext('2d');const D=x.getImageData(0,0,M,M).data,H=[];for(let i=0;i<M*M;i++)if(D[i*4+3]>110)H.push(i);
- const P=[],C=[],Z=[],n=H.length?Math.round(Math.min(1150,Math.max(560,H.length*.62))):0;for(let i=0;i<n;i++){const k=H[Math.floor((i+Math.random())/n*H.length)],b=k*4,m=.12;P.push(((k%M+Math.random())/M-.5)*1.16,(.5-(Math.floor(k/M)+Math.random())/M)*1.16,.14-Math.random()*.26);C.push(D[b]/255*(1-m)+m,D[b+1]/255*(1-m)+.90*m,D[b+2]/255*(1-m)+.70*m);Z.push(Math.random(),Math.random(),Math.random(),0)}
+ const P=[],C=[],Z=[],n=H.length?Math.round(Math.min(520,Math.max(240,H.length*.26))):0;for(let i=0;i<n;i++){const k=H[Math.floor((i+Math.random())/n*H.length)],b=k*4,m=.12;P.push(((k%M+Math.random())/M-.5)*1.16,(.5-(Math.floor(k/M)+Math.random())/M)*1.16,.14-Math.random()*.26);C.push(D[b]/255*(1-m)+m,D[b+1]/255*(1-m)+.90*m,D[b+2]/255*(1-m)+.70*m);Z.push(Math.random(),Math.random(),Math.random(),0)}
  for(let i=0;i<150;i++){P.push(0,0,0);C.push(1,rr(.74,.93),rr(.34,.62));Z.push(Math.random(),Math.random(),Math.random(),i<104?1:2)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('col',new T.Float32BufferAttribute(C,3));g.setAttribute('az',new T.Float32BufferAttribute(Z,4));
  const uAb={value:1},o=new T.Group(),q=new T.Points(g,new T.ShaderMaterial({uniforms:{uT:U.uT,uPx:U.uPx,uAb},vertexShader:POLV,fragmentShader:POLF,transparent:true,depthWrite:false}));q.frustumCulled=false;q.renderOrder=3;
  for(const[mp,z,e,op,b,ro]of[[halo,-.12,2.0,.55,T.AdditiveBlending,1],[fondito,-.06,1.35,1,T.NormalBlending,2]]){const h=new T.Sprite(new T.SpriteMaterial({map:mp,blending:b,depthWrite:false,transparent:true,opacity:op}));h.scale.setScalar(e);h.position.z=z;h.renderOrder=ro;o.add(h)}
- const l=lienzo(M),y=l.getContext('2d');y.shadowColor='#ffb52e';y.shadowBlur=5;y.drawImage(c,0,0);y.drawImage(c,0,0);const tx=new T.CanvasTexture(l);tx.colorSpace=T.SRGBColorSpace;
+ const l=lienzo(M),y=l.getContext('2d');y.shadowColor='#ffb52e';y.shadowBlur=4;y.drawImage(c,0,0);y.shadowBlur=0;y.drawImage(c,0,0);y.globalCompositeOperation='source-atop';y.fillStyle='rgba(255,246,206,.85)';y.fillRect(0,0,M,M);const tx=new T.CanvasTexture(l);tx.colorSpace=T.SRGBColorSpace;
  const capa=(color,z,orden)=>{const m=new T.Mesh(new T.PlaneGeometry(1.16,1.16),new T.MeshBasicMaterial({map:tx,color,depthWrite:false,transparent:true,side:T.DoubleSide,alphaTest:.03}));m.position.z=z;m.renderOrder=orden;o.add(m);return m};
- const fondos=[5,4,3,2,1].map(n=>capa(0xc78a2e,.05-n*.045,3)),tr=capa(0xffffff,.05,3.5);tr.material.color.setScalar(1.35);q.renderOrder=4;
+ const fondos=[5,4,3,2,1].map(n=>capa(0x9c6a1c,.05-n*.04,3)),tr=capa(0xffffff,.05,3.5);tr.material.color.setScalar(1.15);q.renderOrder=4;
  o.add(q);o.userData={uAb,tr,fondos};return o}
 function centrado(d){const c=lienzo(320);c.getContext('2d').drawImage(d,54,54,212,212);return c}
 const GIRO=new T.Euler();
@@ -368,7 +368,7 @@ if(PRUEBA)$('.prueba').hidden=false;
 
 let pulso=0;
 
-/* cada columna es una etapa. Con META 85 caen en 10, 21, 32, 48, 64 y 85 deseos */
+/* cada columna es una etapa. Con META 70 caen en 10, 19, 29, 41, 54 y 70 deseos */
 const ETAPA=[0,.34,.55,.73,.87,1],POLVO=[4.9,9,11,14.2,18,TR*1.12].map(v=>v/TR),LUZT=[.10,.30,.47,.66,.86,1.12],CIELO=[.21,.26,.31,.37,.44,.55],LADOS=[0,.03,.14,.36,.64,1];
 const etapa=(v,x)=>{let i=0;while(i<4&&x>ETAPA[i+1])i++;return v[i]+(v[i+1]-v[i])*Math.max(0,Math.min(1,(x-ETAPA[i])/(ETAPA[i+1]-ETAPA[i])))};
 const INICIO=EJ.length,LLENO=META;let total=INICIO,L=0;
