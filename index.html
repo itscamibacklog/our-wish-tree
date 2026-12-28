@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>El árbol de los deseos</title>
 <meta name="description" content="El árbol se está quedando sin polvo mágico. Deja tu deseo para 2027 y ayúdanos a encenderlo.">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display:ital@0;1&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
@@ -50,7 +51,7 @@ h2{font:400 28px/1.12 "DM Serif Display",serif;color:#660005;text-wrap:balance;o
 #d1 .error{color:#a01830;font-size:14px;min-height:20px;margin-top:8px;text-align:center}#d1 .centro{text-align:center}
 #d3{width:fit-content;translate:0 -44px}#tarjeta{display:block;height:min(calc(100dvh - 190px),640px,calc((100vw - 56px)*16/9));aspect-ratio:9/16;border-radius:30px;box-shadow:0 12px 40px #04081fcc,0 0 50px #ffc65a44}
 #d3 .pie{top:calc(100% + 16px);bottom:auto;translate:none}#invitar{height:44px;padding:0 26px;font-size:17px}
-#d3 .abajo{position:absolute;left:-30px;right:-30px;top:calc(100% + 70px);display:flex;justify-content:center;gap:30px}#d3 .enlace{color:#faf4d4;filter:none}#nota{position:absolute;left:-30px;right:-30px;top:calc(100% + 116px);font-size:14px;color:#faf4d4}
+#d3 .abajo{position:absolute;left:-30px;right:-30px;top:calc(100% + 70px);display:flex;justify-content:center;gap:30px}#d3 .enlace{color:#faf4d4;filter:none}#nota{position:absolute;left:18px;right:18px;bottom:18px;margin:0;padding:14px 18px;border-radius:999px;background:#660005;color:#fff5ea;border:2px solid #e0a246;font-size:16px;text-align:center;box-shadow:0 8px 24px #04081f88}#nota:empty{display:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -70,7 +71,7 @@ import * as T from 'three';
 /* === Lo que Cami puede cambiar === */
 const META=400;      // deseos para encender todo el árbol
 const VOLUMEN=.35;   // música de fondo, de 0 a 1
-const LINK='https://arbol-de-deseos.vercel.app';   // link público
+const LINK='https://our-wish-tree.vercel.app';   // link público
 const PRUEBA=false;   // barra para probar la luz. true solo para pruebas
 const SB_URL='https://sakozyahvrjybapmwvdx.supabase.co';   // Supabase de Cami. La clave pública sí puede ir en la página
 const SB_KEY='sb_publishable_wGg-7E17b67zbNsB69AXIQ_eExV3ktz';
@@ -352,12 +353,12 @@ function abrir(d){d.showModal();const base=d.querySelector('.hoja')||d.querySele
 document.querySelectorAll('[data-cierra]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id==='ver')d.close()}));
 /* campanilla de la música, apagada y encendida */
-function campanilla(c,on){const g=new T.Group(),m=new T.ShaderMaterial({uniforms:{...UT,uOn:{value:on}},vertexShader:G+UIV,side:T.DoubleSide,fragmentShader:G+`uniform float uOn;varying vec3 p,n;varying vec2 k;void main(){vec3 N=normalize(n);bool d=!gl_FrontFacing;if(N.z<0.)N=-N;float l=.5+.5*dot(N,normalize(vec3(.4,.7,.55))),y=clamp((p.y+20.)/36.,0.,1.);vec3 c=mix(vec3(1.,.86,.88),vec3(.88,.45,.58),y)*(.42+.72*l);c*=1.-.12*smoothstep(.8,1.,abs(sin(k.x*18.85)));c+=vec3(.5,.62,1.)*pow(1.-N.z,3.)*.35;
+function campanilla(c,on,e=3){const g=new T.Group(),m=new T.ShaderMaterial({uniforms:{...UT,uOn:{value:on}},vertexShader:G+UIV,side:T.DoubleSide,fragmentShader:G+`uniform float uOn;varying vec3 p,n;varying vec2 k;void main(){vec3 N=normalize(n);bool d=!gl_FrontFacing;if(N.z<0.)N=-N;float l=.5+.5*dot(N,normalize(vec3(.4,.7,.55))),y=clamp((p.y+20.)/36.,0.,1.);vec3 c=mix(vec3(1.,.86,.88),vec3(.88,.45,.58),y)*(.42+.72*l);c*=1.-.12*smoothstep(.8,1.,abs(sin(k.x*18.85)));c+=vec3(.5,.62,1.)*pow(1.-N.z,3.)*.35;
   if(d)c=mix(vec3(.42,.20,.30),vec3(1.,.86,.45),uOn);c=mix(c*vec3(.86,.72,.72),c+ORO*(.42*(1.-y)+.08),uOn);gl_FragColor=vec4(c,1.);}`});
  const pf=[[2,17],[7,15],[10,9],[11,1],[13,-8],[18,-15],[23,-18]].map(q=>new T.Vector2(...q)),b=new T.LatheGeometry(new T.SplineCurve(pf).getPoints(26),60),q=b.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i),y=q.getY(i),a=Math.atan2(z,x),k=ss(-y,-4,18);q.setXYZ(i,x*(1+.11*k*Math.cos(a*5)),y-2.6*k*Math.cos(a*5),z*(1+.11*k*Math.cos(a*5)))}b.computeVertexNormals();
  const cu=new T.Group();cu.add(new T.Mesh(b,m));const bd=new T.Mesh(new T.SphereGeometry(4.6,20,14),new T.ShaderMaterial({uniforms:{...UT,uOn:{value:on}},vertexShader:G+UIV,fragmentShader:G+'uniform float uOn;varying vec3 p,n;varying vec2 k;void main(){float l=.5+.5*normalize(n).y;gl_FragColor=vec4(mix(vec3(.5,.36,.3)*(.5+.6*l),vec3(1.,.93,.62),uOn),1.);}'}));bd.position.set(0,-20,6);cu.add(bd);cu.rotation.x=-.42;cu.position.y=-9;g.add(cu);
  g.add(palo([V(-15,24,0),V(-8,31,0),V(0,26,0),V(1,16,0),V(0,7,0)],t=>1.9,verde,30,8),hojita(-2,24,5,.25,17),hojita(-8,30,5,2.7,13));
- retrato(g,64,72,c,3);if(on){const x=c.getContext('2d'),z=x.createRadialGradient(96,150,0,96,150,96);z.addColorStop(0,'rgba(255,214,110,.75)');z.addColorStop(1,'rgba(255,190,80,0)');x.globalCompositeOperation='destination-over';x.fillStyle=z;x.fillRect(0,0,192,216)}}
+ retrato(g,64,72,c,e);if(on){const x=c.getContext('2d'),z=x.createRadialGradient(96,150,0,96,150,96);z.addColorStop(0,'rgba(255,214,110,.75)');z.addColorStop(1,'rgba(255,190,80,0)');x.globalCompositeOperation='destination-over';x.fillStyle=z;x.fillRect(0,0,192,216)}}
 campanilla($('#musica .no'),0);campanilla($('#musica .si'),1);
 Promise.all([document.fonts.load('20px "DM Serif Display"'),document.fonts.load('italic 20px "DM Serif Display"')]).catch(()=>{}).then(()=>boton($('#pedir')));
 if(PRUEBA)$('.prueba').hidden=false;
@@ -371,9 +372,8 @@ const INICIO=EJ.length,LLENO=META;let total=INICIO,L=0;
 const LEMA=$('#lema').textContent,LEMA2='El polvo mágico volvió y las hadas ya pueden volar. Lo encendimos juntas.';
 const poner=n=>{total=Math.round(n);$('#lema').textContent=total>=META?LEMA2:LEMA;$('#cuenta').textContent=total>=META?total+' deseos encendidos. El árbol despertó.':total+' deseos encendidos. Faltan '+(META-total)+' para despertar el árbol.';$('#n').value=100*Math.log(total/INICIO)/Math.log(LLENO/INICIO)};
 $('#n').oninput=e=>poner(INICIO*Math.pow(LLENO/INICIO,e.target.value/100));poner(INICIO);
-/* conexión con Supabase: deseos guardados, filtro de palabras y límite de un deseo por celular */
-const SB={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},dbDeseos=[],CLAVE='arbol-deseo-enviado';
-const ya=()=>{try{return localStorage.getItem(CLAVE)==='1'}catch{return false}},marcarEnviado=()=>{try{localStorage.setItem(CLAVE,'1')}catch{}};
+/* conexión con Supabase: deseos guardados, filtro de palabras */
+const SB={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},dbDeseos=[];
 const fechaDe=s=>new Date(String(s).replace(/(\.\d{3})\d+/,'$1'));
 const sucio=t=>{const s=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return PALABRAS_FEAS.some(p=>new RegExp('(^|[^a-z])'+p).test(s))};
 const guardar=async f=>{const r=await fetch(SB_URL+'/rest/v1/deseos?select=id,creado_el',{method:'POST',headers:{...SB,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(f)});if(!r.ok)throw Error('guardar '+r.status);const[x]=await r.json();return x};
@@ -408,7 +408,7 @@ async function verDeseo(u){const d=$('#ver'),fl=$('#flor');d.querySelector('h2')
 let avisoT;const avisa=(t,ms=3800)=>{const v=$('#aviso');v.textContent=t;v.classList.add('si');clearTimeout(avisoT);avisoT=setTimeout(()=>v.classList.remove('si'),ms)};
 (async()=>{$('#pedir').disabled=true;try{const r=await fetch(SB_URL+'/rest/v1/deseos?select=id,nombre,deseo,creado_el&order=creado_el.asc&limit=1000',{headers:SB});if(!r.ok)throw Error('lista '+r.status);for(const f of await r.json())dbDeseos.push({id:f.id,n:f.nombre,d:f.deseo,f:fechaDe(f.creado_el),dib:null});poner(INICIO+Math.min(dbDeseos.length,META-INICIO))}
  catch(err){console.warn(err);$('#cuenta').textContent='No pudimos cargar los deseos. Recarga la página en un momento.';return}
- $('#pedir').disabled=ya()||dbDeseos.length>=META-INICIO;
+ $('#pedir').disabled=dbDeseos.length>=META-INICIO;
  try{const r=await fetch(SB_URL+'/rest/v1/deseos?select=id,dibujo&order=creado_el.asc&limit=1000',{headers:SB});if(!r.ok)throw Error('dibujos '+r.status);const donde=new Map(dbDeseos.map((u,k)=>[u.id,k]));
   for(const f of await r.json()){const k=donde.get(f.id);if(k!==undefined)try{agrega(k,await aLienzo(f.dibujo,400))}catch(err){console.warn(err)}}verMinis(dbDeseos.length)}catch(err){console.warn(err)}})();
 /* tocar una flor. Se busca la más cercana al dedo */
@@ -451,12 +451,12 @@ const linea=p=>{dx.strokeStyle=tinta;dx.lineWidth=15;dx.lineCap=dx.lineJoin='rou
 dib.onpointerdown=e=>{try{dib.setPointerCapture(e.pointerId)}catch{}trazo=pt(e);linea(trazo)};dib.onpointermove=e=>{if(trazo){const p=pt(e);linea(p);trazo=p}};dib.onpointerup=dib.onpointercancel=()=>trazo=null;
 function recorte(){const d=dx.getImageData(0,0,540,400).data;let a=540,b=400,c=0,e=0;for(let y=0;y<400;y+=2)for(let x=0;x<540;x+=2)if(d[(y*540+x)*4+3]>20){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);e=Math.max(e,y)}
  const w=c-a+16,h=e-b+16,z=Math.max(w,h,90),k=lienzo(400);k.getContext('2d').drawImage(dib,a-8,b-8,w,h,(z-w)/2/z*400,(z-h)/2/z*400,w/z*400,h/z*400);return k}
-$('#pedir').onclick=()=>{$('#err').textContent='';if(ya()){avisa('Tu deseo ya está en el árbol. Gracias por encenderlo.');return}abrir($('#d1'))};
-$('#enviar').onclick=async()=>{const n=$('#nom').value.trim(),d=$('#des').value.trim(),e=!hay?'Dibuja algo pequeñito primero':!d?'Falta tu deseo':!n?'Falta tu primer nombre':sucio(d)||sucio(n)?'Cambia alguna palabra, por favor':ya()?'Tu deseo ya está en el árbol desde este celular':'';$('#err').textContent=e;if(e)return;const dibu=recorte();$('#enviar').disabled=true;$('#err').textContent='Enviando tu deseo...';let fila;try{fila=await guardar({nombre:n,deseo:d,dibujo:(c=>(c.getContext('2d').drawImage(dibu,0,0,200,200),c.toDataURL('image/webp',.85)))(lienzo(200))})}catch(err){console.warn(err);$('#enviar').disabled=false;$('#err').textContent='No se pudo guardar. Revisa tu conexión e intenta otra vez.';return}$('#enviar').disabled=false;marcarEnviado();
+$('#pedir').onclick=()=>{$('#err').textContent='';abrir($('#d1'))};
+$('#enviar').onclick=async()=>{const n=$('#nom').value.trim(),d=$('#des').value.trim(),e=!hay?'Dibuja algo pequeñito primero':!d?'Falta tu deseo':!n?'Falta tu primer nombre':sucio(d)||sucio(n)?'Cambia alguna palabra, por favor':'';$('#err').textContent=e;if(e)return;const dibu=recorte();$('#enviar').disabled=true;$('#err').textContent='Enviando tu deseo...';let fila;try{fila=await guardar({nombre:n,deseo:d,dibujo:(c=>(c.getContext('2d').drawImage(dibu,0,0,200,200),c.toDataURL('image/webp',.85)))(lienzo(200))})}catch(err){console.warn(err);$('#enviar').disabled=false;$('#err').textContent='No se pudo guardar. Revisa tu conexión e intenta otra vez.';return}$('#enviar').disabled=false;
  nuevo={n,d,f:fechaDe(fila.creado_el),dib:dibu};dbDeseos.push({id:fila.id,n,d,f:nuevo.f});$('#d1').close();limpiar();$('#nom').value=$('#des').value='';
- const m=sumar(n,d,nuevo.dib,[2.8,4.55,2.6],true,nuevo.f);m.userData.mio=true;m.userData.nace=reloj;$('#pedir').disabled=true;await espera(quieto?200:3300);
- poner(INICIO+dbDeseos.length);m.userData.fuera=true;setTimeout(()=>{esc.remove(m);deseos.splice(deseos.indexOf(m),1);agrega(dbDeseos.length-1,dibu);verMinis(dbDeseos.length)},1800);pulso=1;const v=$('#aviso');v.textContent='Gracias a ti, un hada volvió a volar';v.classList.add('si');await espera(quieto?2500:3800);v.classList.remove('si');await espera(700);
- await tarjeta();$('#nota').textContent='';$('#pedir').disabled=true;abrir($('#d3'))};
+ const k=dbDeseos.length-1,m=sumar(n,d,nuevo.dib,DPOS[k],true,nuevo.f);m.userData.mio=true;m.userData.nace=reloj;$('#pedir').disabled=true;await espera(quieto?200:3300);
+ poner(INICIO+dbDeseos.length);m.userData.mio=false;m.userData.db=true;if(k<POLVOS)verMinis(dbDeseos.length);else setTimeout(()=>{agrega(k,dibu);verMinis(dbDeseos.length);m.userData.fuera=true;setTimeout(()=>{esc.remove(m);deseos.splice(deseos.indexOf(m),1)},1500)},1800);pulso=1;const v=$('#aviso');v.textContent='Gracias a ti, un hada volvió a volar';v.classList.add('si');await espera(quieto?2500:3800);v.classList.remove('si');await espera(700);
+ await tarjeta();$('#nota').textContent='';$('#pedir').disabled=dbDeseos.length>=META-INICIO;abrir($('#d3'))};
 
 /* tarjeta para compartir, con el árbol real de fondo */
 function foto(mira=1.7,lejos=33){const p=cam.position.clone(),o=ctl.target.clone(),v=[U.uL.value,U.uA.value,U.uPx.value,n1.material.opacity,n2.material.opacity];ren.setPixelRatio(1);ren.setSize(1080,1920,false);cam.aspect=1080/1920;cam.position.set(.8,6.2,lejos);cam.lookAt(0,mira,0);cam.updateProjectionMatrix();
@@ -480,8 +480,9 @@ async function tarjeta(t=nuevo){for(const f of['80px "DM Serif Display"','italic
  txt('El árbol de los deseos  ·  '+(LINK?LINK.replace(/^https?:\/\//,''):'aquí irá el link'),540,1891,'500 28px "DM Sans"','#660005',1000)}
 const png=()=>new Promise(r=>$('#tarjeta').toBlob(b=>r(new File([b],'mi-deseo-2027.png',{type:'image/png'})),'image/png'));
 $('#bajar').onclick=async()=>{const f=await png(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-$('#invitar').onclick=async()=>{const f=await png(),t='Yo ya dejé mi deseo para 2027 en el árbol. Deja el tuyo y lo encendemos juntas';if(navigator.canShare?.({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f],text:LINK?t+' '+LINK:t})}catch{}return}
- if(!LINK){$('#nota').textContent='El link se copiará aquí cuando la página sea pública';return}try{await navigator.clipboard.writeText(t+' '+LINK);$('#nota').textContent='Link copiado, mándaselo a tus amigas'}catch{$('#nota').textContent=LINK}};
+let notaT;const nota=(t,ms=4500)=>{$('#nota').textContent=t;clearTimeout(notaT);notaT=setTimeout(()=>$('#nota').textContent='',ms)};
+$('#invitar').onclick=async()=>{const t='Yo ya pedí mi deseo de Año Nuevo 🥂🌙\nPide el tuyo y empezamos el 2027 juntas 🌸';const f=matchMedia('(pointer:coarse)').matches&&await png();if(f&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],text:LINK?t+'\n👉 '+LINK:t})}catch{}return}
+ if(!LINK){$('#nota').textContent='El link se copiará aquí cuando la página sea pública';return}try{await navigator.clipboard.writeText(t+'\n👉 '+LINK);nota('¡Mensaje copiado! 💌 Pégalo en el chat con tu amiga')}catch{nota('Copia este link 👉 '+LINK,12000)}};
 
 const titulo=$('h1'),VT=V(0,0,0);let reloj=0,ant=performance.now(),lentos=0;
 function cuadro(t){const dt=Math.min((t-ant)/1000,.1);ant=t;reloj+=dt;if(dt>.042)lentos++;else lentos=Math.max(0,lentos-.5);if(lentos>70&&dpr>.9){dpr=Math.max(.85,dpr*.82);ren.setPixelRatio(dpr);medir();lentos=0}
@@ -490,9 +491,9 @@ function cuadro(t){const dt=Math.min((t-ant)/1000,.1);ant=t;reloj+=dt;if(dt>.042
  n0.material.opacity=.95;n0.scale.setScalar((1.25+.7*LV)*p);n1.material.opacity=Math.min(1,.06+.62*LV);n1.scale.set(3*p,3.9*p,1);n2.material.opacity=.02+.32*LV;n3.material.opacity=.24*LV*LV;lados.forEach(c=>c.material.opacity=.34*S*p);
  deseos.forEach((m,i)=>{const u=m.userData,ver=!u.fuera;u.s+=((ver?1:0)-u.s)*Math.min(1,dt*2.5);const b=u.aire?.16:.05;V0.set(u.x+(u.aire?Math.sin(r*.35+i*2)*.12:0),u.y+Math.sin(r*.7+i)*b,u.z);
   if(u.nace!==undefined&&!quieto){const k=Math.min(1,(reloj-u.nace)/3.4),e=k*k*(3-2*k);if(k<1){const c=curva.getPoint((12.1-10*e)/TR);c.y+=.55;c.z+=.5;V0.lerp(c,1-ss(k,.55,1))}}
-  m.position.copy(V0);m.quaternion.setFromEuler(GIRO.set(0,0,u.gz*.6)).premultiply(cam.quaternion);m.scale.setScalar(Math.max(.001,u.s*(u.mio?1.22:u.db?uTam.value:.98)));u.uAb.value=u.nace!==undefined&&!quieto?ss(reloj-u.nace,2.4,4.4):ss(u.s,.3,.95);u.tr.material.opacity=.5*ss(u.uAb.value,.65,1);u.tr.material.rotation=u.gz*.6;m.visible=u.s>.02});
+  m.position.copy(V0);m.quaternion.setFromEuler(GIRO.set(0,0,u.gz*.6)).premultiply(cam.quaternion);const tam=u.mio?1.22:u.db?uTam.value:.98;u.t=u.t===undefined?tam:u.t+(tam-u.t)*Math.min(1,dt*1.5);m.scale.setScalar(Math.max(.001,u.s*u.t));u.uAb.value=u.nace!==undefined&&!quieto?ss(reloj-u.nace,2.4,4.4):ss(u.s,.3,.95);u.tr.material.opacity=.5*ss(u.uAb.value,.65,1);u.tr.material.rotation=u.gz*.6;m.visible=u.s>.02});
  ctl.update();cam.updateMatrixWorld();VT.set(0,11.75,0).project(cam);titulo.style.transform='translateY(calc('+Math.max(innerWidth>700?30:innerHeight<720?104:118,(1-VT.y)/2*innerHeight).toFixed(1)+'px - 50%))';ren.render(esc,cam);requestAnimationFrame(cuadro)}
-window.boceto={tarjeta,agrega,foto,marco,retratoPolvo,luz,lienzo,pintaMini,verMinis,dbDeseos,EJ,dibEj,abrir,esc,deseos,ren,cam,ctl,poner,get dpr(){return dpr}};requestAnimationFrame(cuadro);
+window.boceto={campanilla,tarjeta,agrega,foto,marco,retratoPolvo,luz,lienzo,pintaMini,verMinis,dbDeseos,EJ,dibEj,abrir,esc,deseos,ren,cam,ctl,poner,get dpr(){return dpr}};requestAnimationFrame(cuadro);
 </script>
 </body>
 </html>
