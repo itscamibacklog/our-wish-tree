@@ -70,7 +70,7 @@ body.grabar{cursor:none}body.grabar footer,body.grabar #musica{display:none}body
 <script type="module">
 import * as T from 'three';
 /* === Lo que Cami puede cambiar === */
-const META=100,CUPO=400;      // deseos para encender todo el árbol
+const META=85,CUPO=400;      // deseos para encender todo el árbol
 const VOLUMEN=.35;   // música de fondo, de 0 a 1
 const LINK='https://our-wish-tree.vercel.app';   // link público
 const PRUEBA=false;   // barra para probar la luz. true solo para pruebas
@@ -310,13 +310,15 @@ const POLF='varying vec4 q;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>
 function luz(dib,M){const Q=dib.width,W=dib.height,D=dib.getContext('2d').getImageData(0,0,Q,W).data;let a=Q,b=W,e=0,f=0;for(let i=0;i<Q*W;i++)if(D[i*4+3]>60){const x=i%Q,y=i/Q|0;a=Math.min(a,x);e=Math.max(e,x);b=Math.min(b,y);f=Math.max(f,y)}
  const c=lienzo(M),x=c.getContext('2d',{willReadFrequently:true});if(e<=a&&f<=b)return c;const t=Math.max(e-a,f-b,Q*.2)*1.04,k=M*.8/t;x.drawImage(dib,a+(e-a)/2-t/2,b+(f-b)/2-t/2,t,t,M*.1,M*.1,M*.8,M*.8);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,244,205,.74)';x.fillRect(0,0,M,M);return c}
 function polvo(dib){const M=128,c=luz(dib,M),x=c.getContext('2d');const D=x.getImageData(0,0,M,M).data,H=[];for(let i=0;i<M*M;i++)if(D[i*4+3]>110)H.push(i);
- const P=[],C=[],Z=[],n=H.length?Math.round(Math.min(1150,Math.max(560,H.length*.62))):0;for(let i=0;i<n;i++){const k=H[Math.floor((i+Math.random())/n*H.length)],b=k*4,m=.12;P.push(((k%M+Math.random())/M-.5)*1.16,(.5-(Math.floor(k/M)+Math.random())/M)*1.16,.12);C.push(D[b]/255*(1-m)+m,D[b+1]/255*(1-m)+.90*m,D[b+2]/255*(1-m)+.70*m);Z.push(Math.random(),Math.random(),Math.random(),0)}
+ const P=[],C=[],Z=[],n=H.length?Math.round(Math.min(1150,Math.max(560,H.length*.62))):0;for(let i=0;i<n;i++){const k=H[Math.floor((i+Math.random())/n*H.length)],b=k*4,m=.12;P.push(((k%M+Math.random())/M-.5)*1.16,(.5-(Math.floor(k/M)+Math.random())/M)*1.16,.14-Math.random()*.26);C.push(D[b]/255*(1-m)+m,D[b+1]/255*(1-m)+.90*m,D[b+2]/255*(1-m)+.70*m);Z.push(Math.random(),Math.random(),Math.random(),0)}
  for(let i=0;i<150;i++){P.push(0,0,0);C.push(1,rr(.74,.93),rr(.34,.62));Z.push(Math.random(),Math.random(),Math.random(),i<104?1:2)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('col',new T.Float32BufferAttribute(C,3));g.setAttribute('az',new T.Float32BufferAttribute(Z,4));
  const uAb={value:1},o=new T.Group(),q=new T.Points(g,new T.ShaderMaterial({uniforms:{uT:U.uT,uPx:U.uPx,uAb},vertexShader:POLV,fragmentShader:POLF,transparent:true,depthWrite:false}));q.frustumCulled=false;q.renderOrder=3;
  for(const[mp,z,e,op,b,ro]of[[halo,-.12,2.0,.55,T.AdditiveBlending,1],[fondito,-.06,1.35,1,T.NormalBlending,2]]){const h=new T.Sprite(new T.SpriteMaterial({map:mp,blending:b,depthWrite:false,transparent:true,opacity:op}));h.scale.setScalar(e);h.position.z=z;h.renderOrder=ro;o.add(h)}
- const l=lienzo(M),y=l.getContext('2d');y.shadowColor='#ffb52e';y.shadowBlur=5;y.drawImage(c,0,0);y.drawImage(c,0,0);const tx=new T.CanvasTexture(l);tx.colorSpace=T.SRGBColorSpace;const tr=new T.Sprite(new T.SpriteMaterial({map:tx,depthWrite:false,transparent:true}));tr.scale.setScalar(1.16);tr.position.z=.05;tr.renderOrder=3;q.renderOrder=4;o.add(tr);
- o.add(q);o.userData={uAb,tr};return o}
+ const l=lienzo(M),y=l.getContext('2d');y.shadowColor='#ffb52e';y.shadowBlur=5;y.drawImage(c,0,0);y.drawImage(c,0,0);const tx=new T.CanvasTexture(l);tx.colorSpace=T.SRGBColorSpace;
+ const capa=(color,z,orden)=>{const m=new T.Mesh(new T.PlaneGeometry(1.16,1.16),new T.MeshBasicMaterial({map:tx,color,depthWrite:false,transparent:true,side:T.DoubleSide,alphaTest:.03}));m.position.z=z;m.renderOrder=orden;o.add(m);return m};
+ const fondos=[5,4,3,2,1].map(n=>capa(0xc78a2e,.05-n*.045,3)),tr=capa(0xffffff,.05,3.5);tr.material.color.setScalar(1.35);q.renderOrder=4;
+ o.add(q);o.userData={uAb,tr,fondos};return o}
 function centrado(d){const c=lienzo(320);c.getContext('2d').drawImage(d,54,54,212,212);return c}
 const GIRO=new T.Euler();
 function sumar(n,d,dib,p,aire,f){const i=deseos.length,m=polvo(dib);Object.assign(m.userData,{n,d,f,dib,x:p[0],y:p[1],z:p[2],s:0,aire,gy:Math.sin(i*2.3)*.20,gz:Math.sin(i*1.7)*.13});m.visible=false;esc.add(m);deseos.push(m);return m}
@@ -366,7 +368,7 @@ if(PRUEBA)$('.prueba').hidden=false;
 
 let pulso=0;
 
-/* cada columna es una etapa. Con META 100 caen en 10, 22, 35, 53, 74 y 100 deseos */
+/* cada columna es una etapa. Con META 85 caen en 10, 21, 32, 48, 64 y 85 deseos */
 const ETAPA=[0,.34,.55,.73,.87,1],POLVO=[4.9,9,11,14.2,18,TR*1.12].map(v=>v/TR),LUZT=[.10,.30,.47,.66,.86,1.12],CIELO=[.21,.26,.31,.37,.44,.55],LADOS=[0,.03,.14,.36,.64,1];
 const etapa=(v,x)=>{let i=0;while(i<4&&x>ETAPA[i+1])i++;return v[i]+(v[i+1]-v[i])*Math.max(0,Math.min(1,(x-ETAPA[i])/(ETAPA[i+1]-ETAPA[i])))};
 const INICIO=EJ.length,LLENO=META;let total=INICIO,L=0;
@@ -385,9 +387,15 @@ const DPOS=(()=>{const usados=EJ.map((_,i)=>i<7?[HON[i][0]*1.02,HON[i][1]+.47]:[
  for(let i=0;i<CUPO-EJ.length;i++){let mejor,md=-1;for(let j=0;j<24;j++){const c=cand();let d=99;for(const q of usados)d=Math.min(d,(q[0]-c[0])**2+(q[1]-c[1])**2);if(d>md){md=d;mejor=c}}usados.push(mejor);P.push([mejor[0],mejor[1],2.5+rr(0,.5)])}return P})();
 const CEL=96,atl=lienzo(CEL*20),atx=atl.getContext('2d'),txA=new T.CanvasTexture(atl);txA.flipY=false;
 const gA=new T.BufferGeometry();gA.setAttribute('position',new T.Float32BufferAttribute(DPOS.flat(),3));gA.setAttribute('ix',new T.Float32BufferAttribute(DPOS.map((_,i)=>i),1));gA.setDrawRange(0,0);
-const uTam={value:.95},minis=new T.Points(gA,new T.ShaderMaterial({uniforms:{uT:U.uT,uPx:U.uPx,uTam,uAt:{value:txA}},transparent:true,depthWrite:false,depthTest:false,
+const uTam={value:.95},uAz={value:0},minis=new T.Points(gA,new T.ShaderMaterial({uniforms:{uT:U.uT,uPx:U.uPx,uTam,uAz,uAt:{value:txA}},transparent:true,depthWrite:false,depthTest:false,
  vertexShader:'attribute float ix;uniform float uT,uPx,uTam;varying float i;void main(){i=ix;vec3 p=position;p.y+=sin(uT*.7+ix)*.04;vec4 v=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=uPx*uTam*(.68+.64*fract(ix*.618))/-v.z;}',
- fragmentShader:'uniform sampler2D uAt;uniform float uT;varying float i;void main(){float k=floor(i+.5);vec4 c=texture2D(uAt,(vec2(mod(k,20.),floor(k/20.))+gl_PointCoord)/20.);vec2 d=gl_PointCoord-.5;if(length(d)>.31)c.a*=.7+.45*sin(uT*3.+i*7.+atan(d.y,d.x)*6.);if(c.a<.02)discard;gl_FragColor=c;}'}));
+ fragmentShader:`uniform sampler2D uAt;uniform float uT,uAz;varying float i;
+ void main(){float k=floor(i+.5),a=clamp(uAz*1.5+sin(uT*.8+i*1.7)*.6,-1.,1.);vec2 cel=vec2(mod(k,20.),floor(k/20.)),d=gl_PointCoord-.5;d.x/=max(.55,cos(a));
+  vec4 c=vec4(0.);for(int n=5;n>=0;n--){vec2 q=d+vec2(sin(a)*.022*float(n),.008*float(n))+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)continue;vec4 t=texture2D(uAt,(cel+q)/20.);
+   if(n>0){t.a*=smoothstep(.6,.92,t.a);t.rgb*=vec3(.82,.55,.2)*(1.-.07*float(n));}else if(length(d)>.31)t.a*=.7+.45*sin(uT*3.+i*7.+atan(d.y,d.x)*6.);
+   float al=t.a+c.a*(1.-t.a);if(al>0.)c=vec4((t.rgb*t.a+c.rgb*c.a*(1.-t.a))/al,al);}
+  if(c.a<.02)discard;gl_FragColor=c;}`}));
+minis.onBeforeRender=(_r,_s,c)=>{uAz.value=Math.atan2(c.position.x-ctl.target.x,c.position.z-ctl.target.z)};
 minis.frustumCulled=false;minis.renderOrder=3;esc.add(minis);
 /* los deseos se reparten por toda la pantalla, sobre el árbol, a los costados y abajo, dejando libre el título y el botón */
 const CERCA=2.8,GIRA=new URLSearchParams(location.search).has('grabar');let anchoR=0;
@@ -395,7 +403,7 @@ const zona=()=>({x:.95,abajo:GIRA?-.93:-1+2*(innerWidth<700?.27:.21),arriba:GIRA
 function reparte(){ctl.update();cam.updateMatrixWorld();anchoR=innerWidth;const Z=zona(),w=innerWidth/2,h=innerHeight/2,d=cam.position.distanceTo(ctl.target),frente=cam.getWorldDirection(new T.Vector3());
  let sd=7;const az=()=>(sd=sd*16807%2147483647)/2147483647,usados=deseos.slice(0,EJ.length).map(m=>{const v=V(m.userData.x,m.userData.y,m.userData.z).project(cam);return[v.x*w,v.y*h]});
  for(let i=0;i<DPOS.length;i++){let mejor,md=-1;for(let j=0;j<20;j++){const x=(az()*2-1)*Z.x,y=Z.abajo+az()*(Z.arriba-Z.abajo),c=[x*w,y*h];let m=1e12;for(const q of usados){const e=(q[0]-c[0])**2+(q[1]-c[1])**2;if(e<m){m=e;if(m<=md)break}}if(m>md){md=m;mejor=c}}
-  usados.push(mejor);const v=V(mejor[0]/w,mejor[1]/h,.5).unproject(cam).sub(cam.position).normalize();v.multiplyScalar((d-CERCA)/v.dot(frente)).add(cam.position);DPOS[i]=[v.x,v.y,v.z]}
+  usados.push(mejor);const v=V(mejor[0]/w,mejor[1]/h,.5).unproject(cam).sub(cam.position).normalize();v.multiplyScalar((d-CERCA+.8-az()*5.5)/v.dot(frente)).add(cam.position);DPOS[i]=[v.x,v.y,v.z]}
  gA.attributes.position.array.set(DPOS.flat());gA.attributes.position.needsUpdate=true;deseos.forEach(m=>{const u=m.userData;if(u.k!==undefined)[u.x,u.y,u.z]=DPOS[u.k]})}
 /* mientras más deseos, un poco más pequeños */
 function tamano(n){const Z=zona(),alto=innerHeight*(Z.arriba-Z.abajo)/2,px=Math.min(68,Math.max(18,Math.sqrt(innerWidth*alto/Math.max(1,n))*.8));
@@ -410,6 +418,44 @@ function pintaMini(k,dib){if(k>=DPOS.length)return;const x0=k%20*CEL,y0=Math.flo
  const q=CEL*.7,m=(CEL-q)/2;atx.shadowColor='#ffae1f';atx.shadowBlur=7;atx.drawImage(t,m,m,q,q);atx.shadowBlur=0;atx.drawImage(t,m,m,q,q);atx.drawImage(t,m+1.3,m,q,q);atx.drawImage(t,m,m+1.3,q,q);
  for(let i=0;i<90;i++){const a=Math.random()*6.283,r=CEL*(.33+.15*Math.random()),s=Math.random();atx.fillStyle='rgba(255,'+Math.round(195+s*55)+','+Math.round(70+s*130)+','+(.55+Math.random()*.45)+')';atx.beginPath();atx.arc(o+Math.cos(a)*r,o+Math.sin(a)*r,.8+Math.random()*Math.random()*2.4,0,7);atx.fill()}
  atx.restore();txA.needsUpdate=true}
+/* figuras de muestra hechas a mano alzada. Cada copia tiembla distinto, así no hay dos iguales */
+const E=(x,y,a,b=a,d=0,h=6.6)=>Array.from({length:19},(_,i)=>{const t=d+(h-d)*i/18;return[x+Math.cos(t)*a,y+Math.sin(t)*b]}),Q=s=>s.split(' ').map(p=>p.split(',').map(Number));
+const FORMAS=[
+ [Q('50,12 60,38 88,40 66,58 74,86 50,70 26,86 34,58 12,40 40,38 50,12')],
+ [Q('66,14 44,20 30,38 30,62 46,80 68,86 56,72 48,56 50,36 66,14')],
+ [E(50,50,20),Q('50,6 50,20'),Q('50,80 50,94'),Q('6,50 20,50'),Q('80,50 94,50'),Q('19,19 29,29'),Q('71,71 81,81'),Q('81,19 71,29'),Q('29,71 19,81')],
+ [E(30,76,13,10),E(70,68,13,10),Q('43,76 43,22 83,14 83,68'),Q('43,34 83,26')],
+ [Q('50,28 30,18 10,22 10,78 30,74 50,84 70,74 90,78 90,22 70,18 50,28 50,84')],
+ [Q('20,40 24,82 36,88 60,88 70,80 72,40 20,40'),E(74,58,14,13,-1.6,1.6),Q('34,28 40,20 34,12'),Q('52,28 58,20 52,12')],
+ [E(50,50,38),E(50,50,16,38),Q('12,50 88,50')],
+ [Q('12,48 50,16 88,48'),Q('22,42 22,86 78,86 78,42'),Q('42,86 42,62 58,62 58,86')],
+ [Q('10,34 30,34 38,22 62,22 70,34 90,34 90,80 10,80 10,34'),E(50,56,16)],
+ [Q('50,8 66,30 66,68 34,68 34,30 50,8'),E(50,40,8),Q('34,54 18,74 34,70'),Q('66,54 82,74 66,70'),Q('42,74 50,94 58,74')],
+ [Q('14,76 10,30 34,52 50,20 66,52 90,30 86,76 14,76')],
+ [Q('50,26 50,82'),E(30,36,20,18),E(70,36,20,18),E(34,66,14,14),E(66,66,14,14),Q('50,26 40,10'),Q('50,26 60,10')],
+ [E(50,36,26,29),Q('46,66 54,66'),Q('50,68 44,78 56,86 48,96')],
+ [Q('16,42 84,42 80,88 20,88 16,42'),Q('50,42 50,88'),E(36,30,13,11),E(64,30,13,11)],
+ [Q('12,26 88,26 88,76 12,76 12,26 50,56 88,26')],
+ [E(30,50,17),Q('47,50 90,50'),Q('74,50 74,66'),Q('88,50 88,62')],
+ [E(34,58,18,16,1.5,4.9),E(52,44,20),E(70,58,18,16,4.6,7.8),Q('32,74 72,74')],
+ [E(50,76,40,44,3.14,6.28),E(50,76,28,31,3.14,6.28),E(50,76,16,18,3.14,6.28)],
+ [E(50,64,19,17),E(22,42,8,10),E(40,24,8,10),E(62,24,8,10),E(80,42,8,10)],
+ [Q('28,50 72,50'),Q('28,30 28,70'),Q('72,30 72,70'),Q('16,38 16,62'),Q('84,38 84,62')],
+ [E(50,54,38,36,3.14,6.28),E(18,66,10,16),E(82,66,10,16)],
+ [Q('30,16 70,16 68,44 58,58 42,58 32,44 30,16'),E(26,30,12,12,1.6,4.7),E(74,30,12,12,-1.6,1.6),Q('50,58 50,76'),Q('32,84 68,84')],
+ [Q('58,6 22,56 46,56 38,94 80,40 54,40 58,6')],
+ [Q('14,36 86,36 86,86 14,86 14,36'),Q('36,36 36,22 64,22 64,36'),Q('34,36 34,86'),Q('66,36 66,86')],
+ [E(50,40,25),Q('40,62 40,80 60,80 60,62'),Q('42,89 58,89'),Q('42,42 50,54 58,42')],
+ [E(34,60,22,28),E(66,60,22,28),Q('50,36 54,18 68,10')],
+ [Q('32,20 30,48 40,60 60,60 70,48 68,20 58,34 50,16 42,34 32,20'),Q('50,60 50,94'),Q('50,82 30,68'),Q('50,88 72,72')],
+ [Q('22,88 22,40 30,20 50,12 70,20 78,40 78,88 68,78 59,88 50,78 41,88 32,78 22,88'),E(40,44,4),E(60,44,4)],
+ [E(32,72,17),E(68,72,17),Q('32,56 52,14 68,56')],
+ [Q('50,50 20,30 14,54 20,70 50,50 80,30 86,54 80,70 50,50'),Q('50,50 38,90'),Q('50,50 62,90')]];
+function aMano(n,semilla){let sd=semilla*7919+13;const az=()=>(sd=sd*16807%2147483647)/2147483647,c=lienzo(400),x=c.getContext('2d');x.strokeStyle='#d4a95a';x.lineCap=x.lineJoin='round';
+ const giro=(az()-.5)*.3,co=Math.cos(giro),si=Math.sin(giro);
+ for(const t of FORMAS[n%FORMAS.length]){const q=[];for(let i=1;i<t.length;i++){const[a,b]=t[i-1],[d,e]=t[i],N=Math.max(1,Math.round(Math.hypot(d-a,e-b)/9));for(let j=i>1?1:0;j<=N;j++){const u=a+(d-a)*j/N-50+(az()-.5)*5,v=b+(e-b)*j/N-50+(az()-.5)*5;q.push([200+(u*co-v*si)*3.2,200+(u*si+v*co)*3.2])}}
+  x.lineWidth=17+az()*5;x.beginPath();x.moveTo(...q[0]);for(let i=1;i<q.length-1;i++)x.quadraticCurveTo(q[i][0],q[i][1],(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2);x.lineTo(...q[q.length-1]);x.stroke()}
+ return c}
 /* pone en el árbol el deseo guardado número k */
 function agrega(k,dib){if(k>=DPOS.length)return;const u=dbDeseos[k];u.dib??=dib;if(k<POLVOS){const m=sumar(u.n,u.d,dib,DPOS[k],true,u.f);m.userData.db=true;m.userData.k=k}else pintaMini(k,dib)}
 function verMinis(n){gA.setDrawRange(0,Math.min(n,DPOS.length));uTam.value=Math.min(1.4,tamano(n))}
@@ -533,8 +579,8 @@ if(GRABAR){const copa=B.filter(b=>b[5]===0&&b[2]>-1),C=[[1,.74,.2],[1,.82,.3],[1
  m.frustumCulled=false;esc.add(m);
  for(const[x,y,z,t,col,o]of[[0,5.8,-2.5,14,'#ffd66b',.7],[-4.4,5.2,.6,7,'#ffc84f',.35],[4.4,5.8,.6,7,'#ffc84f',.35],[0,.9,2.5,8,'#ffcf6a',.35]]){const h=brillo(x,y,z,t);h.material.depthTest=z<-1;h.material.color.set(col);h.userData.o=o;h.material.opacity=0;magH.push(h)}}
 /* al grabar, el árbol se llena hasta la meta con dibujos de muestra. No se guardan ni se leen los deseos reales */
-if(GRABAR){EJ.forEach(([n,d,dib],i)=>pintaMini(i,dibEj(dib,i)));
- for(let k=EJ.length;k<META-EJ.length;k++){const j=Math.random()*EJ.length|0;atx.drawImage(atl,j%20*CEL,Math.floor(j/20)*CEL,CEL,CEL,k%20*CEL,Math.floor(k/20)*CEL,CEL,CEL)}
+if(GRABAR){for(let i=0;i<EJ.length;i++)pintaMini(i,aMano(i*3+1,i));
+ for(let k=EJ.length;k<META-EJ.length;k++)pintaMini(k,aMano((k-EJ.length)*11,k));
  txA.needsUpdate=true;uTam.value=tamano(META)}
 function faseG(){const t=inicioG===null?0:(performance.now()-inicioG)/1000%CICLO,k=ss(t,1.5,13)*(1-ss(t,18.5,CICLO));
  deseos.forEach((m,i)=>m.userData.fuera=k<=.03+.85*((i*7)%deseos.length)/deseos.length);gA.setDrawRange(0,Math.floor((META-EJ.length)*k**1.35));magK.value=k;magH.forEach(h=>h.material.opacity=h.userData.o*k);return{t,k}}
@@ -548,7 +594,7 @@ function cuadro(t){const dt=Math.min((t-ant)/1000,.1);ant=t;reloj+=dt;if(dt>.042
  n0.material.opacity=.95;n0.scale.setScalar((1.25+.7*LV)*p);n1.material.opacity=Math.min(1,.06+.62*LV);n1.scale.set(3*p,3.9*p,1);n2.material.opacity=.02+.32*LV;n3.material.opacity=.24*LV*LV;lados.forEach(c=>c.material.opacity=.34*S*p);
  deseos.forEach((m,i)=>{const u=m.userData,ver=!u.fuera;u.s+=((ver?1:0)-u.s)*Math.min(1,dt*2.5);const b=u.aire?.16:.05;V0.set(u.x+(u.aire?Math.sin(r*.35+i*2)*.12:0),u.y+Math.sin(r*.7+i)*b,u.z);
   if(u.nace!==undefined&&!quieto){const k=Math.min(1,(reloj-u.nace)/3.4),e=k*k*(3-2*k);if(k<1){const c=curva.getPoint((12.1-10*e)/TR);c.y+=.55;c.z+=.5;V0.lerp(c,1-ss(k,.55,1))}}
-  m.position.copy(V0);m.quaternion.setFromEuler(GIRO.set(0,0,u.gz*.6)).premultiply(cam.quaternion);const tam=GRABAR?1.4:u.mio?1.22:u.db?uTam.value:.98;u.t=u.t===undefined?tam:u.t+(tam-u.t)*Math.min(1,dt*1.5);m.scale.setScalar(Math.max(.001,u.s*u.t));u.uAb.value=u.nace!==undefined&&!quieto?ss(reloj-u.nace,2.4,4.4):ss(u.s,.3,.95);u.tr.material.opacity=.5*ss(u.uAb.value,.65,1);u.tr.material.rotation=u.gz*.6;m.visible=u.s>.02});
+  m.position.copy(V0);const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);m.quaternion.setFromEuler(GIRO.set(cam.rotation.x,az*.15+Math.sin(r*.8+i*1.7)*.5,u.gz*.6,'YXZ'));const tam=GRABAR?1.4:u.mio?1.22:u.db?uTam.value:.98;u.t=u.t===undefined?tam:u.t+(tam-u.t)*Math.min(1,dt*1.5);m.scale.setScalar(Math.max(.001,u.s*u.t));u.uAb.value=u.nace!==undefined&&!quieto?ss(reloj-u.nace,2.4,4.4):ss(u.s,.3,.95);u.tr.material.opacity=ss(u.uAb.value,.65,1);u.fondos.forEach(c=>c.material.opacity=u.tr.material.opacity*.7);m.visible=u.s>.02});
  ctl.update();cam.updateMatrixWorld();VT.set(0,11.75,0).project(cam);titulo.style.transform='translateY(calc('+Math.max(innerWidth>700?30:innerHeight<720?104:118,(1-VT.y)/2*innerHeight).toFixed(1)+'px - 50%))';if(fg)grabando(fg);else if(!$('#d3').open)ren.render(esc,cam);requestAnimationFrame(cuadro)}
 window.boceto={animar,pinta,get video(){return video},campanilla,tarjeta,agrega,foto,marco,retratoPolvo,luz,lienzo,pintaMini,verMinis,dbDeseos,EJ,dibEj,abrir,esc,deseos,ren,cam,ctl,poner,get dpr(){return dpr}};requestAnimationFrame(cuadro);
 </script>
