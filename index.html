@@ -94,8 +94,15 @@ medir();addEventListener('resize',medir);
 /* camino del polvo */
 const rio=(x,z)=>Math.abs(z-7.2-Math.sin(x*.28)*1.1);
 const alt=(x,z)=>{const r=Math.hypot(x,z);let y=.05+.55*Math.exp(-r*r/22)-.35+(Math.sin(x*.42+1)*Math.cos(z*.4)*.45+Math.sin(x*.19-z*.27)*.6+.5)*ss(r,5,13);return y-1.5*(1-ss(rio(x,z),1.5,2.9))};
-const CAM=[V(0,4.2,0),V(.05,4.1,.5),V(.14,3.6,1),V(.16,2.95,1.1),V(-.02,2.3,1.2),V(-.08,1.65,1.4),V(.12,1.05,1.7),V(.3,.5,2.35),V(.35,.42,2.95),...[[-1.5,3.9],[-2.9,5.1],[-1.7,6.2],[.7,6.5],[2.9,6.9],[3.5,7.8],[1.9,8.5],[-.6,8.5],[-2.5,8.9],[-2.6,9.9],[-.6,10.7],[2.2,11.1],[4.9,11.2],[7.6,11.9]].map(([x,z])=>V(x,Math.max(alt(x,z),-.32)+.18,z))],TR=CAM.length-1;
+const CAM=[V(0,4.2,0),V(.05,4.1,.5),V(.14,3.6,1),V(.16,2.95,1.1),V(-.02,2.3,1.2),V(-.08,1.65,1.4),V(.02,1.1,1.75),V(-.22,.68,2.3),V(-.7,.38,3.05),...[[-1.5,3.9],[-2.9,5.1],[-1.7,6.2],[.7,6.5],[2.9,6.9],[3.5,7.8],[1.9,8.5],[-.6,8.5],[-2.5,8.9],[-2.6,9.9],[-.6,10.7],[2.2,11.1],[4.9,11.2],[7.6,11.9]].map(([x,z])=>V(x,Math.max(alt(x,z),-.32)+.18,z))],TR=CAM.length-1;
 const curva=new T.CatmullRomCurve3(CAM,false,'catmullrom',.5);
+/* el caudal baja al pasto y al río en una sola pendiente suave, sin cortarse en la orilla */
+{const n=600,base=curva.getPoint.bind(curva),media=(a,r)=>a.map((_,i)=>{let t=0;for(let j=-r;j<=r;j++)t+=a[Math.max(0,Math.min(n,i+j))];return t/(2*r+1)});
+ const piso=Array.from({length:n+1},(_,i)=>{const p=base(i/n);if(i/n*TR<7)return p.y;let m=-.32;for(const x of[-.7,0,.7])for(const z of[-.7,0,.7])m=Math.max(m,alt(p.x+x,p.z+z));return m+.16});
+ let y=piso.map((_,i)=>Math.max(...piso.slice(Math.max(0,i-18),i+19)));y=media(media(y,9),9);
+ const en=t=>{const x=Math.max(0,Math.min(n,t*n)),i=Math.min(n-1,Math.floor(x));return y[i]+(y[i+1]-y[i])*(x-i)};
+ curva.getPoint=(t,o)=>{const p=base(t,o),k=ss(t*TR,7,9);p.y+=(en(t)-p.y)*k;return p};
+ for(let i=9;i<=TR;i++)CAM[i].y=en(i/TR)}
 const U={uT:{value:0},uL:{value:0},uK:{value:0},uS:{value:0},uN:{value:0},uA:{value:0},uPx:{value:1},uC:{value:CAM}};
 const G=`uniform float uT,uL,uA,uK,uS,uN;
 float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -229,7 +236,7 @@ const HON=[[-1.62,3.05,.95,.62,1],[1.5,2.55,1.15,.78,1],[-1.5,1.95,1.35,.85,1],[
  lathe(pr,HON);lathe(pie,HON.filter(h=>!h[4]))}
 
 /* cintas de polvo */
-function cinta(n,ancho,fs,fn){const p=[],u=[],ix=[],S=300;for(let i=0;i<=S;i++){const t=i/S,c=curva.getPoint(t),d=curva.getTangent(t),k=Math.max(1-ss(t*TR,.4,2),ss(t*TR,6.2,8)),f=1-k,N=V(0,k,1-k).normalize(),l=d.clone().cross(N).normalize(),a=ancho(t);
+function cinta(n,ancho,fs,fn){const p=[],u=[],ix=[],S=300;for(let i=0;i<=S;i++){const t=i/S,c=curva.getPoint(t),d=curva.getTangent(t),k=Math.max(1-ss(t*TR,.4,2),ss(t*TR,6.2,8)),f=1-k,N=V(0,Math.max(0,d.z),Math.max(0,-d.y)).normalize().lerp(V(0,1,0),ss(t*TR,7,9)).normalize(),l=d.clone().cross(N).normalize(),a=ancho(t);
   for(let j=0;j<=4;j++){const x=(j/4-.5)*a;p.push(c.x+l.x*x+N.x*fn,c.y+l.y*x+N.y*fn+.02*k,c.z+l.z*x+N.z*fn-x*x*.45*f);u.push(j/4,t)}}
  for(let i=0;i<S;i++)for(let j=0;j<4;j++){const q=i*5+j;ix.push(q,q+1,q+5,q+1,q+6,q+5)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(ix);
@@ -418,14 +425,14 @@ const rango=(a,b)=>{const n=Math.max(0,Math.min(b,DPOS.length)-a);gA.setDrawRang
 minis.frustumCulled=false;minis.renderOrder=3;esc.add(minis);
 /* los deseos se reparten por toda la pantalla, sobre el árbol, a los costados y abajo, dejando libre el título y el botón */
 const CERCA=2.8,GIRA=new URLSearchParams(location.search).has('grabar');let anchoR=0,refD=1;
-const zona=()=>({x:GIRA?.88:.95,abajo:GIRA?-.80:-1+2*(innerWidth<700?.27:.21),arriba:innerWidth<700?1-2*(innerHeight<720?136:154)/innerHeight:GIRA?.66:.63});
+const zona=()=>({x:GIRA?.88:.95,abajo:innerWidth<700?-1+2*(innerHeight<720?.20:.175):-.82,arriba:innerWidth<700?1-2*(innerHeight<720?136:154)/innerHeight:GIRA?.66:.63});
 function reparte(){ctl.update();cam.updateMatrixWorld();anchoR=innerWidth;const Z=zona(),w=innerWidth/2,h=innerHeight/2,d=cam.position.distanceTo(ctl.target),frente=cam.getWorldDirection(new T.Vector3());
  const dr=deseos.slice(0,EJ.length).reduce((t,m)=>t+V(m.userData.x,m.userData.y,m.userData.z).sub(cam.position).dot(frente),0)/EJ.length;refD=dr;
  let sd=7;const az=()=>(sd=sd*16807%2147483647)/2147483647,usados=[];
  /* nacen al azar y del árbol hacia afuera, dejando libre todo el árbol para que su brillo respire */
- const C=V(0,6,0).project(cam),rx=Math.min(Math.abs(V(5.8,6,0).project(cam).x-C.x)*w,w*Z.x*(innerWidth<700?.74:.64)),ry=Math.abs(V(0,9.6,0).project(cam).y-C.y)*h,lleno=META-EJ.length,sep=(.78**2)*Z.x*2*w*(Z.arriba-Z.abajo)*h/META,E=EJ.length;
- for(let i=-E;i<DPOS.length;i++){const lim=i<0?1.55:1.3+1.5*Math.min(1,i/(lleno-1));let mejor,md=-1;for(let j=0;j<40&&md<sep;j++){let x,y,n=0,e;do{x=(az()*2-1)*Z.x;y=Z.abajo+az()*(Z.arriba-Z.abajo);e=Math.hypot(x*w/rx,(y-C.y)*h/ry)}while(n++<300&&(e<1.08||e>lim||(y<C.y&&Math.abs(x*w)<rx*.62)));const c=[x*w,y*h];let m=1e12;for(const q of usados){const e=(q[0]-c[0])**2+(q[1]-c[1])**2;if(e<m){m=e;if(m<=md)break}}if(m>md){md=m;mejor=c}}
-  usados.push(mejor);const v=V(mejor[0]/w,mejor[1]/h,.5).unproject(cam).sub(cam.position).normalize();v.multiplyScalar((d-CERCA+.8-az()*2.6)/v.dot(frente)).add(cam.position);const p=[v.x,v.y,v.z],es=v.sub(cam.position).dot(frente)/dr;if(i<0){const u=deseos[i+E].userData;[u.x,u.y,u.z]=p;u.es=es;u.aire=true}else{DPOS[i]=p;ESC[i]=es}}
+ const C=V(0,6,0).project(cam),chico=innerWidth<700,rx=Math.min(Math.abs(V(5.8,6,0).project(cam).x-C.x)*w*(chico?1:1.28),w*Z.x*(chico?.74:.66)),ry=Math.abs(V(0,9.6,0).project(cam).y-C.y)*h,lleno=META-EJ.length,sep=(.78**2)*Z.x*2*w*(Z.arriba-Z.abajo)*h/META,E=EJ.length;
+ for(let i=-E;i<DPOS.length;i++){const lim=i<0?1.7:1.5+3.5*Math.min(1,i/(lleno-1));let mejor,md=-1;for(let j=0;j<40&&md<sep;j++){let x,y,n=0,e;do{x=(az()*2-1)*Z.x;y=Z.abajo+az()*(Z.arriba-Z.abajo);e=Math.hypot(x*w/rx,(y-C.y)*h/ry)}while(n++<300&&(e<1.1||e>lim||(y<C.y&&Math.abs(x*w)<rx*.62)||(!chico&&y<-.5&&Math.abs(x*w)<290)));const c=[x*w,y*h];let m=1e12;for(const q of usados){const e=(q[0]-c[0])**2+(q[1]-c[1])**2;if(e<m){m=e;if(m<=md)break}}if(m>md){md=m;mejor=c}}
+  usados.push(mejor);const v=V(mejor[0]/w,mejor[1]/h,.5).unproject(cam).sub(cam.position).normalize();v.multiplyScalar((d-CERCA+.8-az()*2.6)/v.dot(frente));while(cam.position.y+v.y<Math.max(-.32,alt(cam.position.x+v.x,cam.position.z+v.z))+.7&&v.length()>6)v.multiplyScalar(.96);v.add(cam.position);const p=[v.x,v.y,v.z],es=v.sub(cam.position).dot(frente)/dr;if(i<0){const u=deseos[i+E].userData;[u.x,u.y,u.z]=p;u.es=es;u.aire=true}else{DPOS[i]=p;ESC[i]=es}}
  gA.attributes.es.array.set(ESC);gA.attributes.es.needsUpdate=true;const gp=gP.attributes;for(let i=0;i<DPOS.length*PV;i++){const k=i/PV|0;gp.position.array.set(DPOS[k],i*3);gp.es.array[i]=ESC[k]}gp.position.needsUpdate=gp.es.needsUpdate=true;
  gA.attributes.position.array.set(DPOS.flat());gA.attributes.position.needsUpdate=true;deseos.forEach(m=>{const u=m.userData;if(u.k!==undefined)[u.x,u.y,u.z]=DPOS[u.k]})}
 /* tamaño de todos los deseos. Solo se achican, y todos a la vez, cuando ya no caben */
