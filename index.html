@@ -70,7 +70,7 @@ body.grabar{cursor:none}body.grabar footer,body.grabar #musica{display:none}body
 <script type="module">
 import * as T from 'three';
 /* === Lo que Cami puede cambiar === */
-const META=70,CUPO=400;      // deseos para encender todo el árbol
+const META=60,CUPO=400;      // deseos para encender todo el árbol
 const VOLUMEN=.35;   // música de fondo, de 0 a 1
 const LINK='https://our-wish-tree.vercel.app';   // link público
 const PRUEBA=false;   // barra para probar la luz. true solo para pruebas
@@ -86,7 +86,7 @@ const ren=new T.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'hi
 let dpr=Math.min(devicePixelRatio,1.75);ren.setPixelRatio(dpr);
 const esc=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,220),ctl=new OrbitControls(cam,ren.domElement);
 Object.assign(ctl,{enableDamping:true,enablePan:false,enableZoom:false,minPolarAngle:1.15,maxPolarAngle:1.5,minAzimuthAngle:-.65,maxAzimuthAngle:.65});
-function medir(){const w=innerWidth,h=innerHeight,a=w/h;ren.setSize(w,h,false);cam.aspect=a;const d=a<1?Math.min(37,24/Math.pow(a,.6)):27;
+function medir(){const w=innerWidth,h=innerHeight,a=w/h;ren.setSize(w,h,false);cam.aspect=a;const d=a<.7?48:a<1?Math.min(37,24/Math.pow(a,.6)):27;
   ctl.target.set(0,a<1?3.75:4.5,0);const dir=cam.position.lengthSq()?cam.position.clone().sub(ctl.target).normalize():V(.05,.17,1).normalize();
   cam.position.copy(ctl.target).addScaledVector(dir,d);ctl.minDistance=d*.35;ctl.maxDistance=d*1.1;cam.updateProjectionMatrix();document.documentElement.style.setProperty('--u',h/(2*Math.tan(cam.fov*Math.PI/360)*d)+'px')}
 medir();addEventListener('resize',medir);
@@ -418,14 +418,13 @@ const rango=(a,b)=>{const n=Math.max(0,Math.min(b,DPOS.length)-a);gA.setDrawRang
 minis.frustumCulled=false;minis.renderOrder=3;esc.add(minis);
 /* los deseos se reparten por toda la pantalla, sobre el árbol, a los costados y abajo, dejando libre el título y el botón */
 const CERCA=2.8,GIRA=new URLSearchParams(location.search).has('grabar');let anchoR=0,refD=1;
-const zona=()=>({x:GIRA?.88:.95,abajo:GIRA?-.80:-1+2*(innerWidth<700?.27:.21),arriba:GIRA?.66:innerWidth<700?.53:.63});
+const zona=()=>({x:GIRA?.88:.95,abajo:GIRA?-.80:-1+2*(innerWidth<700?.27:.21),arriba:innerWidth<700?1-2*(innerHeight<720?136:154)/innerHeight:GIRA?.66:.63});
 function reparte(){ctl.update();cam.updateMatrixWorld();anchoR=innerWidth;const Z=zona(),w=innerWidth/2,h=innerHeight/2,d=cam.position.distanceTo(ctl.target),frente=cam.getWorldDirection(new T.Vector3());
  const dr=deseos.slice(0,EJ.length).reduce((t,m)=>t+V(m.userData.x,m.userData.y,m.userData.z).sub(cam.position).dot(frente),0)/EJ.length;refD=dr;
  let sd=7;const az=()=>(sd=sd*16807%2147483647)/2147483647,usados=[];
- /* nacen al azar y del árbol hacia afuera. La zona crece con cada deseo y llega a toda la pantalla en la meta */
- const cy=V(0,5.6,0).project(cam).y,ry=Math.max(Z.arriba-cy,cy-Z.abajo),lleno=META-EJ.length,sep=(.78**2)*Z.x*2*w*(Z.arriba-Z.abajo)*h/META;
- const E=EJ.length,hx=Math.min(h*.22,w*.40);
- for(let i=-E;i<DPOS.length;i++){const R=i<0?.86:Math.sqrt(.15+1.85*Math.min(1,i/(lleno-1)));let mejor,md=-1;for(let j=0;j<40&&md<sep;j++){let x,y,n=0;do{x=(az()*2-1)*Z.x;y=Z.abajo+az()*(Z.arriba-Z.abajo)}while(n++<80&&(Math.hypot(x/Z.x,(y-cy)/ry)>R||(y<cy+.06&&Math.abs(x*w)<hx)||(i<0&&Math.hypot(x/Z.x,(y-cy)/ry)<.42)));const c=[x*w,y*h];let m=1e12;for(const q of usados){const e=(q[0]-c[0])**2+(q[1]-c[1])**2;if(e<m){m=e;if(m<=md)break}}if(m>md){md=m;mejor=c}}
+ /* nacen al azar y del árbol hacia afuera, dejando libre todo el árbol para que su brillo respire */
+ const C=V(0,6,0).project(cam),rx=Math.min(Math.abs(V(5.8,6,0).project(cam).x-C.x)*w,w*Z.x*(innerWidth<700?.74:.64)),ry=Math.abs(V(0,9.6,0).project(cam).y-C.y)*h,lleno=META-EJ.length,sep=(.78**2)*Z.x*2*w*(Z.arriba-Z.abajo)*h/META,E=EJ.length;
+ for(let i=-E;i<DPOS.length;i++){const lim=i<0?1.55:1.3+1.5*Math.min(1,i/(lleno-1));let mejor,md=-1;for(let j=0;j<40&&md<sep;j++){let x,y,n=0,e;do{x=(az()*2-1)*Z.x;y=Z.abajo+az()*(Z.arriba-Z.abajo);e=Math.hypot(x*w/rx,(y-C.y)*h/ry)}while(n++<300&&(e<1.08||e>lim||(y<C.y&&Math.abs(x*w)<rx*.62)));const c=[x*w,y*h];let m=1e12;for(const q of usados){const e=(q[0]-c[0])**2+(q[1]-c[1])**2;if(e<m){m=e;if(m<=md)break}}if(m>md){md=m;mejor=c}}
   usados.push(mejor);const v=V(mejor[0]/w,mejor[1]/h,.5).unproject(cam).sub(cam.position).normalize();v.multiplyScalar((d-CERCA+.8-az()*2.6)/v.dot(frente)).add(cam.position);const p=[v.x,v.y,v.z],es=v.sub(cam.position).dot(frente)/dr;if(i<0){const u=deseos[i+E].userData;[u.x,u.y,u.z]=p;u.es=es;u.aire=true}else{DPOS[i]=p;ESC[i]=es}}
  gA.attributes.es.array.set(ESC);gA.attributes.es.needsUpdate=true;const gp=gP.attributes;for(let i=0;i<DPOS.length*PV;i++){const k=i/PV|0;gp.position.array.set(DPOS[k],i*3);gp.es.array[i]=ESC[k]}gp.position.needsUpdate=gp.es.needsUpdate=true;
  gA.attributes.position.array.set(DPOS.flat());gA.attributes.position.needsUpdate=true;deseos.forEach(m=>{const u=m.userData;if(u.k!==undefined)[u.x,u.y,u.z]=DPOS[u.k]})}
@@ -618,7 +617,7 @@ function cuadro(t){const dt=Math.min((t-ant)/1000,.1);ant=t;reloj+=dt;if(dt>.042
  deseos.forEach((m,i)=>{const u=m.userData,ver=!u.fuera;u.s+=((ver?1:0)-u.s)*Math.min(1,dt*2.5);const b=u.aire?.16:.05;V0.set(u.x+(u.aire?Math.sin(r*.35+i*2)*.12:0),u.y+Math.sin(r*.7+i)*b,u.z);
   if(u.nace!==undefined&&!quieto){const k=Math.min(1,(reloj-u.nace)/3.4),e=k*k*(3-2*k);if(k<1){const c=curva.getPoint((12.1-10*e)/TR);c.y+=.55;c.z+=.5;V0.lerp(c,1-ss(k,.55,1))}}
   m.position.copy(V0);const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);m.quaternion.setFromEuler(GIRO.set(cam.rotation.x,az*.15+Math.sin(r*.8+i*1.7)*.5,u.gz*.6,'YXZ'));const tam=uTam.value*(u.k===undefined?u.es??1:ESC[u.k]);u.t=u.t===undefined?tam:u.t+(tam-u.t)*Math.min(1,dt*1.5);m.scale.setScalar(Math.max(.001,u.s*u.t));u.uAb.value=u.nace!==undefined&&!quieto?ss(reloj-u.nace,2.4,4.4):ss(u.s,.3,.95);u.tr.material.opacity=ss(u.uAb.value,.65,1);u.fondos.forEach(c=>c.material.opacity=u.tr.material.opacity*.7);m.visible=u.s>.02});
- L=Lr;ctl.update();cam.updateMatrixWorld();VT.set(0,11.75,0).project(cam);titulo.style.transform='translateY(calc('+Math.max(innerWidth>700?30:innerHeight<720?104:118,(1-VT.y)/2*innerHeight).toFixed(1)+'px - 50%))';if(fg)grabando(fg);else if(!$('#d3').open)ren.render(esc,cam);requestAnimationFrame(cuadro)}
+ L=Lr;ctl.update();cam.updateMatrixWorld();VT.set(0,11.75,0).project(cam);titulo.style.transform='translateY(calc('+Math.max(innerWidth>700?30:innerHeight<720?104:118,innerWidth>700?(1-VT.y)/2*innerHeight:0).toFixed(1)+'px - 50%))';if(fg)grabando(fg);else if(!$('#d3').open)ren.render(esc,cam);requestAnimationFrame(cuadro)}
 window.boceto={animar,pinta,get video(){return video},campanilla,tarjeta,agrega,foto,marco,retratoPolvo,luz,lienzo,pintaMini,verMinis,dbDeseos,EJ,dibEj,abrir,esc,deseos,ren,cam,ctl,poner,get dpr(){return dpr}};requestAnimationFrame(cuadro);
 </script>
 </body>
