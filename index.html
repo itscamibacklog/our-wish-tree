@@ -430,12 +430,12 @@ function reparte(){ctl.update();cam.updateMatrixWorld();anchoR=innerWidth;const 
  const dr=deseos.slice(0,EJ.length).reduce((t,m)=>t+V(m.userData.x,m.userData.y,m.userData.z).sub(cam.position).dot(frente),0)/EJ.length;refD=dr;
  let sd=7;const az=()=>(sd=sd*16807%2147483647)/2147483647,usados=[];
  /* nacen y se llenan en lugares al azar, lejos del árbol para que su brillo respire */
- const C=V(0,6,0).project(cam),chico=innerWidth<700,rx=Math.min(Math.abs(V(5.8,6,0).project(cam).x-C.x)*w*(chico?1:1.45),w*Z.x*(chico?.78:.72)),ry=Math.abs(V(0,9.6,0).project(cam).y-C.y)*h,lleno=META-EJ.length,sep=(.6**2)*Z.x*2*w*(Z.arriba-Z.abajo)*h/META,E=EJ.length;
+ const C=V(0,6,0).project(cam),chico=innerWidth<700,rx=Math.min(Math.abs(V(5.8,6,0).project(cam).x-C.x)*w*(chico?1:1.45),w*Z.x*(chico?.78:.72)),ry=Math.abs(V(0,9.6,0).project(cam).y-C.y)*h,lleno=META-EJ.length,sep=(.82**2)*Z.x*2*w*(Z.arriba-Z.abajo)*h/META,E=EJ.length;
  /* regla fija: nada al costado del árbol. En pantallas anchas queda libre una franja a cada lado y en celular van arriba y abajo de la copa */
  const franja=Math.min(Math.abs(V(5.8,6,0).project(cam).x-C.x)*w*1.38,w*.66),copa=V(0,10,0).project(cam).y,raiz=V(0,1.6,0).project(cam).y;
  /* algunos se sientan en las repisas del árbol (número de deseo: repisa) */
  const REPISA={'-9':0,'-6':3,'-3':2,'-1':5,2:1,7:4,13:6,21:9,29:10},pon=(i,p,es,aire)=>{if(i<0){const u=deseos[i+E].userData;[u.x,u.y,u.z]=p;u.es=es;u.aire=aire}else{DPOS[i]=p;ESC[i]=es}};
- for(let i=-E;i<DPOS.length;i++){const h0=HON[REPISA[i]];if(h0){const p=[h0[0]*1.02,h0[1]+.47,h0[2]+h0[3]*.45];pon(i,p,V(...p).sub(cam.position).dot(frente)/dr,false);continue}let mejor,md=-1;for(let j=0;j<40&&md<sep;j++){let x,y,n=0,e;do{x=(az()*2-1)*Z.x;y=Z.abajo+az()*(Z.arriba-Z.abajo);e=Math.hypot(x*w/rx,(y-C.y)*h/ry)}while(n++<300&&(chico?(y>raiz&&y<copa)||(y<=raiz&&Math.abs(x*w)<rx*.4):Math.abs(x*w)<franja));const c=[x*w,y*h];let m=1e12;for(const q of usados){const e=(q[0]-c[0])**2+(q[1]-c[1])**2;if(e<m){m=e;if(m<=md)break}}if(m>md){md=m;mejor=c}}
+ for(let i=-E;i<DPOS.length;i++){const h0=HON[REPISA[i]];if(h0){const p=[h0[0]*1.02,h0[1]+.47,h0[2]+h0[3]*.45];pon(i,p,V(...p).sub(cam.position).dot(frente)/dr,false);continue}let mejor,md=-1;for(let j=0;j<40&&md<sep;j++){let x,y,n=0,e;do{x=(az()*2-1)*Z.x;y=Z.abajo+az()*(Z.arriba-Z.abajo);e=Math.hypot(x*w/rx,(y-C.y)*h/ry)}while(n++<300&&(chico?(y>raiz&&y<copa)||(y<=raiz&&Math.abs(x*w)<rx*.4):Math.abs(x*w)<franja||(x>0)!==!!((i+E)&1)));const c=[x*w,y*h];let m=1e12;for(const q of usados){const e=(q[0]-c[0])**2+(q[1]-c[1])**2;if(e<m){m=e;if(m<=md)break}}if(m>md){md=m;mejor=c}}
   usados.push(mejor);const v=V(mejor[0]/w,mejor[1]/h,.5).unproject(cam).sub(cam.position).normalize();v.multiplyScalar((d-CERCA+.8-az()*2.6)/v.dot(frente));while(cam.position.y+v.y<Math.max(-.32,alt(cam.position.x+v.x,cam.position.z+v.z))+.7&&v.length()>6)v.multiplyScalar(.96);v.add(cam.position);const p=[v.x,v.y,v.z],es=v.sub(cam.position).dot(frente)/dr;pon(i,p,es,true)}
  gA.attributes.es.array.set(ESC);gA.attributes.es.needsUpdate=true;const gp=gP.attributes;for(let i=0;i<DPOS.length*PV;i++){const k=i/PV|0;gp.position.array.set(DPOS[k],i*3);gp.es.array[i]=ESC[k]}gp.position.needsUpdate=gp.es.needsUpdate=true;
  gA.attributes.position.array.set(DPOS.flat());gA.attributes.position.needsUpdate=true;deseos.forEach(m=>{const u=m.userData;if(u.k!==undefined)[u.x,u.y,u.z]=DPOS[u.k]})}
@@ -618,7 +618,7 @@ function faseP(){const t=(performance.now()-vp.t0)/1000;if(t>11){finPrevia();ret
 function faseG(){const t=inicioG===null?0:(performance.now()-inicioG)/1000%CICLO,k=ss(t,1.5,13)*(1-ss(t,18.5,CICLO));
  deseos.forEach((m,i)=>m.userData.fuera=k<=.03+.85*((i*7)%deseos.length)/deseos.length);rango(0,Math.floor((META-EJ.length)*k**1.35));magK.value=k;magH.forEach(h=>h.material.opacity=h.userData.o*k);return{t,k}}
 function grabando({t,k}){const p=cam.position.clone(),q=cam.quaternion.clone(),o=ctl.target;
- cam.position.sub(o).applyAxisAngle(V(0,1,0),.34*Math.sin(t/CICLO*Math.PI*2)).add(o);cam.lookAt(o);cam.updateMatrixWorld();ren.render(esc,cam);cam.position.copy(p);cam.quaternion.copy(q);
+ cam.position.sub(o).applyAxisAngle(V(0,1,0),.07*Math.sin(t/CICLO*Math.PI*2)).add(o);cam.lookAt(o);cam.updateMatrixWorld();ren.render(esc,cam);cam.position.copy(p);cam.quaternion.copy(q);
 }
 const titulo=$('h1'),VT=V(0,0,0);let reloj=0,ant=performance.now(),lentos=0;
 function cuadro(t){const dt=Math.min((t-ant)/1000,.1);ant=t;reloj+=dt;if(dt>.042)lentos++;else lentos=Math.max(0,lentos-.5);if(lentos>70&&dpr>.9){dpr=Math.max(.85,dpr*.82);ren.setPixelRatio(dpr);medir();lentos=0}
