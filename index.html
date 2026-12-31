@@ -44,7 +44,7 @@ dialog[open]{animation:abre .5s cubic-bezier(.2,.9,.3,1.1)}@keyframes abre{from{
 .marco{position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none;filter:drop-shadow(0 5px 9px #1a0a2499);z-index:1}
 .hoja{position:relative;border-radius:34px;padding:34px 28px 46px;max-height:calc(100dvh - 120px);overflow:auto;scrollbar-width:none;background:radial-gradient(ellipse at 50% 40%,#fffdf8 0,#fff5ea 48%,#fde0dc 84%,#f6bcc9 100%);box-shadow:0 0 70px #ffc65a55}
 .pie{position:absolute;left:0;right:0;bottom:-30px;display:grid;justify-items:center;z-index:2}
-footer,#musica{transition:opacity .3s}body:has(dialog[open]) :is(footer,#musica){opacity:0}
+footer,#musica,h1{transition:opacity .5s}body.cerca h1,body.viaje :is(footer,h1,#full){opacity:0;pointer-events:none}body:has(dialog[open]) :is(footer,#musica){opacity:0}
 h2{font:400 28px/1.12 "DM Serif Display",serif;color:#660005;text-wrap:balance;overflow-wrap:anywhere}
 .enlace{font-size:17px;padding:8px 6px 11px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6C18 1 30 9 50 5S82 2 99 6' fill='none' stroke='%23d59a3c' stroke-width='1.6' vector-effect='non-scaling-stroke' stroke-linecap='round'/%3E%3C/svg%3E") center bottom 2px/100% 8px no-repeat}
 @media(min-width:500px){.hoja{border-radius:46px}}
@@ -346,8 +346,8 @@ function polvo(dib){const M=128,c=luz(dib,M),x=c.getContext('2d');const D=x.getI
  const P=[],C=[],Z=[],n=H.length?Math.round(Math.min(360,Math.max(200,H.length*.2))):0;for(let i=0;i<n;i++){const k=H[Math.floor((i+Math.random())/n*H.length)];P.push(((k%M+Math.random())/M-.5)*.96,(.5-(Math.floor(k/M)+Math.random())/M)*.96,.04);C.push(1,.90,.62);Z.push(Math.random(),Math.random(),Math.random(),0)}
  for(let i=0;i<22;i++){P.push(0,0,0);C.push(1,rr(.80,.95),rr(.45,.70));Z.push(Math.random(),Math.random(),Math.random(),1)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('col',new T.Float32BufferAttribute(C,3));g.setAttribute('az',new T.Float32BufferAttribute(Z,4));
- const uAb={value:1},o=new T.Group(),q=new T.Points(g,new T.ShaderMaterial({uniforms:{uT:U.uT,uPx:U.uPx,uAb},vertexShader:POLV,fragmentShader:POLF,transparent:true,depthWrite:false}));q.frustumCulled=false;q.renderOrder=4;
- const tx=new T.CanvasTexture(burbuja(dib,256));tx.colorSpace=T.SRGBColorSpace;const tr=new T.Sprite(new T.SpriteMaterial({map:tx,depthWrite:false,transparent:true}));tr.scale.setScalar(1.6);tr.renderOrder=3.5;
+ const uAb={value:1},o=new T.Group(),q=new T.Points(g,new T.ShaderMaterial({uniforms:{uT:U.uT,uPx:U.uPx,uAb},vertexShader:POLV,fragmentShader:POLF,transparent:true,depthWrite:false,depthTest:false}));q.frustumCulled=false;q.renderOrder=4;
+ const tx=new T.CanvasTexture(burbuja(dib,256));tx.colorSpace=T.SRGBColorSpace;const tr=new T.Sprite(new T.SpriteMaterial({map:tx,depthWrite:false,depthTest:false,transparent:true}));tr.scale.setScalar(1.6);tr.renderOrder=3.5;
  o.add(tr,q);o.userData={uAb,tr,fondos:[]};return o}
 function centrado(d){const c=lienzo(320);c.getContext('2d').drawImage(d,54,54,212,212);return c}
 const GIRO=new T.Euler();
@@ -523,7 +523,7 @@ let avisoT;const avisa=(t,ms=3800)=>{const v=$('#aviso');v.textContent=t;v.class
 /* tocar una flor. Se busca la más cercana al dedo */
 let ab=null;const VP=V(0,0,0);function cerca(e){let m=null,mejor=1;const alto=innerHeight/(2*Math.tan(cam.fov*Math.PI/360));for(const d of deseos){if(d.userData.s<.5||d.userData.fuera)continue;VP.copy(d.position).project(cam);const z=d.position.distanceTo(cam.position),q=Math.hypot((VP.x+1)/2*innerWidth-e.clientX,(1-VP.y)/2*innerHeight-e.clientY)/Math.max(20,alto*d.scale.x*.66/z);if(q<mejor){mejor=q;m=d.userData}}for(let k=POLVOS;k<Math.min(dbDeseos.length,gA.drawRange.start+gA.drawRange.count);k++){VP.set(...DPOS[k]);const z=VP.distanceTo(cam.position);VP.project(cam);const q=Math.hypot((VP.x+1)/2*innerWidth-e.clientX,(1-VP.y)/2*innerHeight-e.clientY)/Math.max(14,alto*uTam.value*ESC[k]*.66/z);if(q<mejor){mejor=q;m=dbDeseos[k]}}return m}
 ren.domElement.addEventListener('pointerdown',e=>ab=[e.clientX,e.clientY]);ren.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)ren.domElement.style.cursor=cerca(e)?'pointer':''});
-ren.domElement.addEventListener('pointerup',e=>{if(!ab||Math.hypot(e.clientX-ab[0],e.clientY-ab[1])>8)return;const u=cerca(e);if(u)verDeseo(u)});
+ren.domElement.addEventListener('pointerup',e=>{if(!ab||Math.hypot(e.clientX-ab[0],e.clientY-ab[1])>8||CIN.w>.05)return;const u=cerca(e);if(u)verDeseo(u)});
 function retratoPolvo(dib,t,c,px){const Q=Math.round(t*px),x=(c.width=c.height=Q,c.getContext('2d')),o=Q/2,R=Q*.39;x.clearRect(0,0,Q,Q);
  const g=x.createRadialGradient(o,o*.9,0,o,o,R);g.addColorStop(0,'#3d5cc4');g.addColorStop(.6,'#1f3288');g.addColorStop(1,'#101a52');x.fillStyle=g;x.beginPath();x.arc(o,o,R,0,7);x.fill();x.drawImage(burbuja(dib,Q),0,0);
  for(let i=0;i<260;i++){const a=rr(0,6.283),k=Math.pow(Math.random(),2.2),q=R*(1.02+.26*k);x.fillStyle=['#ffe08a','#ffc84f','#f0a93a','#fff0b8'][i%4];x.globalAlpha=1-k*.6;x.beginPath();x.arc(o+Math.cos(a)*q,o+Math.sin(a)*q,Q*rr(.002,.006)*(1-.45*k),0,7);x.fill()}x.globalAlpha=1;return c}
@@ -575,11 +575,11 @@ const linea=p=>{dx.strokeStyle=tinta;dx.lineWidth=15;dx.lineCap=dx.lineJoin='rou
 dib.onpointerdown=e=>{try{dib.setPointerCapture(e.pointerId)}catch{}trazo=pt(e);linea(trazo)};dib.onpointermove=e=>{if(trazo){const p=pt(e);linea(p);trazo=p}};dib.onpointerup=dib.onpointercancel=()=>trazo=null;
 function recorte(){const d=dx.getImageData(0,0,540,400).data;let a=540,b=400,c=0,e=0;for(let y=0;y<400;y+=2)for(let x=0;x<540;x+=2)if(d[(y*540+x)*4+3]>20){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);e=Math.max(e,y)}
  const w=c-a+16,h=e-b+16,z=Math.max(w,h,90),k=lienzo(400);k.getContext('2d').drawImage(dib,a-8,b-8,w,h,(z-w)/2/z*400,(z-h)/2/z*400,w/z*400,h/z*400);return k}
-$('#pedir').onclick=()=>{finPrevia();$('#err').textContent='';abrir($('#d1'))};
+$('#pedir').onclick=()=>{corta();finPrevia();$('#err').textContent='';abrir($('#d1'))};
 $('#enviar').onclick=async()=>{const n=$('#nom').value.trim(),d=$('#des').value.trim(),e=!hay?'Dibuja algo pequeñito primero':!d?'Falta tu deseo':!n?'Falta tu primer nombre':sucio(d)||sucio(n)?'Cambia alguna palabra, por favor':'';$('#err').textContent=e;if(e)return;const dibu=recorte();$('#enviar').disabled=true;$('#err').textContent='Enviando tu deseo...';let fila;try{fila=await guardar({nombre:n,deseo:d,dibujo:(c=>(c.getContext('2d').drawImage(dibu,0,0,200,200),c.toDataURL('image/webp',.85)))(lienzo(200))})}catch(err){console.warn(err);$('#enviar').disabled=false;$('#err').textContent='No se pudo guardar. Revisa tu conexión e intenta otra vez.';return}$('#enviar').disabled=false;
  nuevo={n,d,f:fechaDe(fila.creado_el),dib:dibu};dbDeseos.push({id:fila.id,n,d,f:nuevo.f});$('#d1').close();limpiar();$('#nom').value=$('#des').value='';
- const k=dbDeseos.length-1,m=sumar(n,d,nuevo.dib,DPOS[k],true,nuevo.f);m.userData.mio=true;m.userData.k=k;m.userData.nace=reloj;$('#pedir').disabled=true;await espera(quieto?200:3300);
- poner(INICIO+dbDeseos.length);m.userData.mio=false;m.userData.db=true;if(k<POLVOS)verMinis(dbDeseos.length);else setTimeout(()=>{agrega(k,dibu);verMinis(dbDeseos.length);m.userData.fuera=true;setTimeout(()=>{esc.remove(m);deseos.splice(deseos.indexOf(m),1)},1500)},1800);pulso=1;const v=$('#aviso');v.textContent='Gracias a ti, un hada volvió a volar';v.classList.add('si');await espera(quieto?2500:3800);v.classList.remove('si');await espera(700);
+ const k=dbDeseos.length-1,m=sumar(n,d,nuevo.dib,DPOS[k],true,nuevo.f);m.userData.mio=true;m.userData.k=k;m.userData.nace=reloj;$('#pedir').disabled=true;if(!quieto){CIN.viaje=true;filma(tomaViaje(m))}await(quieto?espera(200):hastaReloj(m.userData.nace+VUELO+.2));
+ poner(INICIO+dbDeseos.length);m.userData.mio=false;m.userData.db=true;if(k<POLVOS)verMinis(dbDeseos.length);else setTimeout(()=>{agrega(k,dibu);verMinis(dbDeseos.length);m.userData.fuera=true;setTimeout(()=>{esc.remove(m);deseos.splice(deseos.indexOf(m),1)},1500)},1800);pulso=1;if(!quieto)await espera(1100);const v=$('#aviso');v.textContent='Gracias a ti, un hada volvió a volar';v.classList.add('si');await espera(quieto?2500:3800);v.classList.remove('si');await espera(700);
  await tarjeta();$('#nota').textContent='';$('#pedir').disabled=dbDeseos.length>=CUPO-INICIO;abrir($('#d3'));animar()};
 
 /* tarjeta para compartir, con el árbol real de fondo */
@@ -648,26 +648,49 @@ if(GRABAR){for(let i=0;i<EJ.length;i++)pintaMini(i,aMano(i*3+1,i));
 /* vista previa al entrar. El árbol brilla como se verá en la meta, con deseos de muestra, y baja suave a como está de verdad */
 let vp=null;
 function vistaPrevia(){if(GRABAR||total>=META)return;const hasta=META-EJ.length;for(let k=dbDeseos.length;k<hasta;k++)pintaMini(k,aMano(k*11,k));txA.needsUpdate=true;
- vp={t0:performance.now()+900,hasta};$('#lema').textContent='Así se verá cuando lleguemos juntas'}
+ vp={t0:performance.now()+900,hasta};setTimeout(()=>{if(vp){CIN.viaje=false;filma(tomaInicio())}},900);$('#lema').textContent='Así se verá cuando lleguemos juntas'}
 /* borra los de muestra y deja solo los reales */
 function finPrevia(){if(!vp)return;for(let k=0;k<vp.hasta;k++)if(k<POLVOS||k>=dbDeseos.length)atx.clearRect(k%20*CEL,Math.floor(k/20)*CEL,CEL,CEL);txA.needsUpdate=true;vp=null;
  magK.value=0;magH.forEach(h=>h.material.opacity=0);verMinis(dbDeseos.length);poner(total)}
-function faseP(){const t=(performance.now()-vp.t0)/1000;if(t>11){finPrevia();return null}const k=ss(t,0,4.5)*(1-ss(t,7.5,11)),n=Math.min(dbDeseos.length,vp.hasta);
+function faseP(){const t=(performance.now()-vp.t0)/1000;if(t>14.5){finPrevia();return null}const k=ss(t,0,3.6)*(1-ss(t,11.2,14.5)),n=Math.min(dbDeseos.length,vp.hasta);
  rango(Math.min(n,POLVOS),n+Math.floor((vp.hasta-n)*k**1.35));uTam.value=tamano(META);magK.value=k;magH.forEach(h=>h.material.opacity=h.userData.o*k);return k}
 function faseG(){const t=inicioG===null?0:(performance.now()-inicioG)/1000%CICLO,k=ss(t,1.5,13)*(1-ss(t,18.5,CICLO));
  deseos.forEach((m,i)=>m.userData.fuera=k<=.03+.85*((i*7)%deseos.length)/deseos.length);rango(0,Math.floor((META-EJ.length)*k**1.35));magK.value=k;magH.forEach(h=>h.material.opacity=h.userData.o*k);return{t,k}}
 function grabando({t,k}){const p=cam.position.clone(),q=cam.quaternion.clone(),o=ctl.target;
  cam.position.sub(o).applyAxisAngle(V(0,1,0),.07*Math.sin(t/CICLO*Math.PI*2)).add(o);cam.lookAt(o);cam.updateMatrixWorld();ren.render(esc,cam);cam.position.copy(p);cam.quaternion.copy(q);
 }
+/* cámara de cine. Cada toma dice a dónde mirar, qué tan lejos (1 es la vista normal) y cuánto girar. Al tocar la pantalla vuelve suave a la vista normal */
+const VUELO=5.6,CERQUITA=.36,CIN={toma:null,ult:null,w:0,mira:V(0,0,0)};
+const mezcla=(a,b,k)=>({o:a.o.clone().lerp(b.o,k),f:a.f*Math.pow(b.f/a.f,k),g:a.g+(b.g-a.g)*k});
+/* recorrido del inicio. Una sola toma que entra por la izquierda, pasa de deseo en deseo hasta la derecha mientras el árbol gira, y al final se aleja */
+function tomaInicio(){const N={o:ctl.target.clone(),f:1,g:0},chico=innerWidth<700,ref=V(0,9.6,0).project(cam).y,n=6,R=.84,
+ w=deseos.map(m=>V(m.userData.x,m.userData.y,m.userData.z)).concat(DPOS.slice(dbDeseos.length,META-EJ.length).map(p=>V(...p))).map(q=>({q,p:q.clone().project(cam)})),P=[];
+ for(let i=0;i<n;i++){const a=-R+2*R*i/n,b=a+2*R/n,y=chico?ref+.06*Math.sin(i*1.9):.12+.16*Math.cos(i/(n-1)*6.283),c=w.filter(({p})=>p.x>=a&&p.x<b&&(!chico||p.y>ref-.12));if(c.length)P.push(c.sort((m,k)=>Math.abs(m.p.y-y)-Math.abs(k.p.y-y))[0].q.clone().lerp(N.o,.1))}
+ if(P.length<2)return()=>null;const ruta=new T.CatmullRomCurve3(P,false,'centripetal');
+ return t=>{if(t>=13.6)return null;const x=Math.max(0,Math.min(1,(t-2.2)/8.8)),u=.55*x+.45*ss(x,0,1),b=ss(t,.6,4)*(1-ss(t,9.9,13.6));
+  return mezcla(N,{o:ruta.getPointAt(u),f:.4+.04*Math.sin(u*6.283),g:-.36+.72*u},b)}}
+/* acompaña al deseo nuevo desde el río hasta su lugar, se queda un momento y se aleja */
+function tomaViaje(m){const n=m.userData.nace;CIN.mira.copy(ctl.target);return(_,dt)=>{const t=reloj-n;if(t>=VUELO+3.6)return null;CIN.mira.lerp(m.position,1-Math.exp(-dt*4.2));
+ const b=ss(t,0,1.7)*(1-ss(t,VUELO+1.1,VUELO+3.6));return{o:ctl.target.clone().lerp(CIN.mira,b),f:Math.pow(CERQUITA,b),g:.2*Math.sin(t/(VUELO+3.6)*Math.PI*2)*b}}}
+function filma(hace){if(quieto||GRABAR)return;CIN.toma=hace;CIN.t0=performance.now();CIN.w=1}
+const corta=()=>{CIN.toma=null};
+ren.domElement.addEventListener('pointerdown',corta);
+function camara(dt){if(CIN.toma){const q=CIN.toma((performance.now()-CIN.t0)/1000,dt);if(q)CIN.ult=q;else{CIN.toma=null;CIN.w=0}}else CIN.w=Math.max(0,CIN.w-dt/.9);
+ document.body.classList.toggle('viaje',!!CIN.toma&&CIN.viaje);document.body.classList.toggle('cerca',!!CIN.toma&&CIN.ult?.f<.72);
+ if(CIN.w<=0||!CIN.ult)return ren.render(esc,cam);
+ const k=ss(CIN.w,0,1),N={o:ctl.target,f:1,g:0},q=mezcla(N,CIN.ult,k),p=cam.position.clone(),r=cam.quaternion.clone();
+ cam.position.sub(ctl.target).multiplyScalar(q.f).applyAxisAngle(V(0,1,0),q.g).add(q.o);cam.position.y=Math.max(cam.position.y,alt(cam.position.x,cam.position.z)+1.4);cam.lookAt(q.o);cam.updateMatrixWorld();ren.render(esc,cam);
+ cam.position.copy(p);cam.quaternion.copy(r);cam.updateMatrixWorld()}
+const hastaReloj=x=>new Promise(r=>{const v=()=>reloj>=x?r():setTimeout(v,50);v()});
 const titulo=$('h1'),VT=V(0,0,0);let reloj=0,ant=performance.now(),lentos=0;
 function cuadro(t){const dt=Math.min((t-ant)/1000,.1);ant=t;reloj+=dt;if(dt>.042)lentos++;else lentos=Math.max(0,lentos-.5);if(lentos>70&&dpr>.9){dpr=Math.max(.85,dpr*.82);ren.setPixelRatio(dpr);medir();lentos=0}
  L+=(Math.min(1,Math.log(total/INICIO)/Math.log(LLENO/INICIO))-L)*Math.min(1,dt*1.8);const fg=GRABAR?faseG():null;if(fg)L=fg.k*.92;const kp=vp?faseP():null,Lr=L;if(kp!==null)L+=Math.max(0,.92-L)*kp;const r=quieto?4:reloj,p=1+.05*Math.sin(r*1.3);
  U.uT.value=r;pulso*=Math.exp(-dt*.7);const LV=Math.min(1.25,etapa(LUZT,L)+pulso*.32),S=etapa(LADOS,L);U.uL.value=LV;U.uK.value=etapa(POLVO,L);U.uS.value=S;U.uN.value=INICIO*Math.pow(LLENO/INICIO,L)-INICIO;U.uA.value=etapa(CIELO,L);U.uPx.value=innerHeight*dpr/(2*Math.tan(cam.fov*Math.PI/360));
  n0.material.opacity=.95;n0.scale.setScalar((1.25+.7*LV)*p);n1.material.opacity=Math.min(1,.06+.62*LV);n1.scale.set(3*p,3.9*p,1);n2.material.opacity=.02+.32*LV;n3.material.opacity=.24*LV*LV;lados.forEach(c=>c.material.opacity=.34*S*p);
  deseos.forEach((m,i)=>{const u=m.userData,ver=!u.fuera;u.s+=((ver?1:0)-u.s)*Math.min(1,dt*2.5);const b=u.aire?.16:.05;V0.set(u.x+(u.aire?Math.sin(r*.35+i*2)*.12:0),u.y+Math.sin(r*.7+i)*b,u.z);
-  if(u.nace!==undefined&&!quieto){const k=Math.min(1,(reloj-u.nace)/3.4),e=k*k*(3-2*k);if(k<1){const c=curva.getPoint((12.1-10*e)/TR);c.y+=.55;c.z+=.5;V0.lerp(c,1-ss(k,.55,1))}}
-  m.position.copy(V0);const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);m.quaternion.setFromEuler(GIRO.set(cam.rotation.x,az*.15+Math.sin(r*.8+i*1.7)*.5,u.gz*.6,'YXZ'));const tam=uTam.value*(u.k===undefined?u.es??1:ESC[u.k]);u.t=u.t===undefined?tam:u.t+(tam-u.t)*Math.min(1,dt*1.5);m.scale.setScalar(Math.max(.001,u.s*u.t));u.uAb.value=u.nace!==undefined&&!quieto?ss(reloj-u.nace,2.4,4.4):ss(u.s,.3,.95);u.tr.material.opacity=ss(u.uAb.value,.65,1);u.fondos.forEach(c=>c.material.opacity=u.tr.material.opacity*.7);m.visible=u.s>.02});
- L=Lr;ctl.update();cam.updateMatrixWorld();VT.set(0,11.75,0).project(cam);titulo.style.transform='translateY(calc('+Math.max(innerWidth>700?30:innerWidth<=500?70:innerHeight<720?104:118,innerWidth>700?(1-VT.y)/2*innerHeight:0).toFixed(1)+'px + env(safe-area-inset-top,0px) - 50%))';if(fg)grabando(fg);else if(!$('#d3').open)ren.render(esc,cam);requestAnimationFrame(cuadro)}
+  if(u.nace!==undefined&&!quieto){const k=Math.min(1,(reloj-u.nace)/VUELO),e=k*k*(3-2*k);if(k<1){const c=curva.getPoint((12.1-10*e)/TR);c.z+=.9;c.y=Math.max(c.y+.75,alt(c.x,c.z)+1.2,.9);V0.lerp(c,1-ss(k,.55,1))}}
+  m.position.copy(V0);const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);m.quaternion.setFromEuler(GIRO.set(cam.rotation.x,az*.15+Math.sin(r*.8+i*1.7)*.5,u.gz*.6,'YXZ'));const tam=uTam.value*(u.k===undefined?u.es??1:ESC[u.k]);u.t=u.t===undefined?tam:u.t+(tam-u.t)*Math.min(1,dt*1.5);m.scale.setScalar(Math.max(.001,u.s*u.t*(u.nace!==undefined&&!quieto?1.5-.5*ss(reloj-u.nace,VUELO*.7,VUELO+.3):1)));u.uAb.value=u.nace!==undefined&&!quieto?ss(reloj-u.nace,.1,1.1):ss(u.s,.3,.95);u.tr.material.opacity=ss(u.uAb.value,.65,1);u.fondos.forEach(c=>c.material.opacity=u.tr.material.opacity*.7);m.visible=u.s>.02});
+ L=Lr;ctl.update();cam.updateMatrixWorld();VT.set(0,11.75,0).project(cam);titulo.style.transform='translateY(calc('+Math.max(innerWidth>700?30:innerWidth<=500?70:innerHeight<720?104:118,innerWidth>700?(1-VT.y)/2*innerHeight:0).toFixed(1)+'px + env(safe-area-inset-top,0px) - 50%))';if(fg)grabando(fg);else if(!$('#d3').open)camara(dt);requestAnimationFrame(cuadro)}
 window.boceto={animar,pinta,get video(){return video},campanilla,tarjeta,agrega,foto,marco,retratoPolvo,luz,lienzo,pintaMini,verMinis,dbDeseos,EJ,dibEj,abrir,esc,deseos,ren,cam,ctl,poner,get dpr(){return dpr}};requestAnimationFrame(cuadro);
 </script>
 </body>
