@@ -1,6 +1,6 @@
 # El árbol de los deseos
 
-Un tablero público de deseos para 2027. Cada chica dibuja un símbolo, escribe su deseo y su primer nombre, y queda en el árbol hecha polvo mágico. Cuando llegan 60 deseos, el árbol despierta.
+Un tablero público de deseos para 2027. Cada chica dibuja un símbolo, escribe su deseo y su primer nombre, y queda en el árbol hecha polvo mágico. Cuando llegan 50 deseos, el árbol despierta.
 
 Idea y dirección de [@cami.backlog](https://www.instagram.com/cami.backlog/). Construido con ayuda de Claude.
 
