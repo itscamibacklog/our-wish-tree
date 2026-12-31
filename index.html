@@ -18,7 +18,9 @@ h1 i{color:#ffe08a;text-shadow:0 2px 2px #5b2c06,0 0 12px #ffb937aa,0 0 26px #ff
 footer::before{content:"";position:absolute;z-index:-1;left:50%;translate:-50%;top:-26px;width:min(820px,130vw);height:150px;background:radial-gradient(closest-side,#07123094,#07123066 50%,#07123000);pointer-events:none}
 #lema{font-size:15px;line-height:1.36;text-align:center;max-width:362px;text-wrap:balance;text-shadow:0 1px 3px #071230,0 0 8px #071230,0 0 14px #071230;pointer-events:none}@media(min-width:800px){#lema{max-width:760px;font-size:16px}}
 button{font:400 20px/1 "DM Serif Display",serif;border:0;background:none;color:#660005;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px dashed #ffe99a;outline-offset:4px;border-radius:14px}
+input:focus-visible,textarea:focus-visible{outline:2px dashed #ffe99a;outline-offset:4px;border-radius:14px}
+/* sin recuadro en los botones. Con teclado, el botón elegido brilla */
+button:focus{outline:0}button:focus-visible{filter:brightness(1.08) drop-shadow(0 0 8px #ffd56b)}
 footer{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:0;right:0;display:grid;justify-items:center;gap:8px;pointer-events:none;padding:0 12px}
 footer>*{pointer-events:auto}#cuenta{font-size:min(14px,3.45vw);color:#ffe99a;margin-bottom:4px;line-height:1.4;text-align:center;text-shadow:0 1px 3px #071230,0 0 8px #071230,0 0 14px #071230;text-wrap:balance;pointer-events:none}
 .prueba{display:flex;align-items:center;gap:10px;font-size:12px;opacity:.75}.prueba[hidden]{display:none}.prueba input{width:150px;accent-color:#ffe99a}
@@ -30,6 +32,9 @@ footer>*{pointer-events:auto}#cuenta{font-size:min(14px,3.45vw);color:#ffe99a;ma
 /* campanilla de la música */
 #musica{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:64px;color:#faf4d4;font:500 12px "DM Sans",sans-serif;text-shadow:0 1px 6px #0a1030,0 0 3px #0a1030;z-index:2}
 #musica canvas{display:block;width:64px;height:72px;transform-origin:50% 4px}#musica .si,#musica[aria-pressed=true] .no{display:none}#musica[aria-pressed=true] .si{display:block;animation:mece 2.6s ease-in-out infinite}
+#full{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:40px;height:40px;padding:10px;border:1px solid #ffe99a40;border-radius:50%;background:#07123066;color:#faf4d4;cursor:pointer;opacity:.6;z-index:2;transition:opacity .3s}
+#full:hover,#full:focus-visible{opacity:1}#full svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#full .sale,#full[aria-pressed=true] .entra{display:none}#full[aria-pressed=true] .sale{display:inline}#full[hidden],body.sonando #full{display:none}body:has(dialog[open]) #full{opacity:0;pointer-events:none}
 @keyframes mece{0%,100%{rotate:-7deg}50%{rotate:7deg}}@media(prefers-reduced-motion:reduce){#musica[aria-pressed=true] .si{animation:none}}
 /* ventanas, el centro de una flor */
 dialog{margin:auto;border:0;background:none;color:#5a3a2e;padding:0;width:min(350px,calc(100vw - 72px));max-width:none;max-height:none;overflow:visible;text-align:center}
@@ -61,6 +66,7 @@ body.grabar{cursor:none}body.grabar footer,body.grabar #musica{display:none}body
 <h1>El árbol de los <i>deseos</i></h1>
 <p id="aviso" aria-live="polite"></p>
 <button id="musica" aria-pressed="false" aria-label="Música"><canvas class="no"></canvas><canvas class="si"></canvas><span>Música</span></button>
+<button id="full" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="entra" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="sale" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
 <footer><p id="lema">Se está quedando sin polvo mágico y las hadas ya no pueden volar. Tu deseo lo enciende.</p><p id="cuenta"></p><button id="pedir" class="petalo">Dejar mi deseo</button><div class="prueba" hidden><label for="n">Prueba la luz</label><input id="n" type="range" min="0" max="100" value="0"></div></footer>
 <dialog id="d1"><div class="hoja"><h2>¿Qué deseas para tu 2027?</h2><canvas id="dib" width="540" height="400" aria-label="Espacio para dibujar"></canvas><div class="tintas" id="tintas"></div>
 <label for="des">Tu deseo</label><textarea id="des" rows="2" maxlength="90"></textarea><label for="nom">Tu primer nombre</label><input id="nom" type="text" maxlength="18" autocomplete="off"><p class="error" id="err" aria-live="polite"></p>
@@ -508,6 +514,11 @@ function retratoPolvo(dib,t,c,px){const Q=Math.round(t*px),x=(c.width=c.height=Q
 const V0=V(0,0,0),espera=ms=>new Promise(r=>setTimeout(r,ms));
 /* música de fondo en loop. El final se mezcla con el inicio, así no se nota el corte.
    Desde la web va por Web Audio. Si la página se abre como archivo suelto, el navegador no deja leer el audio y se usan dos reproductores que se cruzan */
+/* pantalla completa. Se atiende antes que todo para que este toque no arranque la música ni la animación. El iPhone no la permite, ahí el botón no sale */
+{const b=$('#full'),d=document,r=d.documentElement,pide=r.requestFullscreen||r.webkitRequestFullscreen,sal=d.exitFullscreen||d.webkitExitFullscreen,llena=()=>!!(d.fullscreenElement||d.webkitFullscreenElement),cambia=()=>{Promise.resolve(llena()?sal.call(d):pide.call(r)).catch(()=>{})};
+ b.hidden=!pide;if(pide){addEventListener('click',e=>{if(b.contains(e.target)){e.stopImmediatePropagation();cambia()}},true);
+  addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.('input,textarea,dialog'))cambia()});
+  for(const n of['fullscreenchange','webkitfullscreenchange'])d.addEventListener(n,()=>b.ariaPressed=llena())}}
 {const TEMA='atrevete-instrumental.m4a',CRUCE=2,b=$('#musica'),rot=b.querySelector('span');let on=false,motor,carga,modo;
  async function web(){const q=await fetch(TEMA,{cache:'no-cache'});if(!q.ok)throw Error('audio '+q.status);const ctx=ctxWeb,g=ctx.createGain();g.gain.value=0;g.connect(ctx.destination);
   const a=await ctx.decodeAudioData(await q.arrayBuffer()),fr=a.sampleRate,c0=a.getChannelData(0);let fin=a.length;while(fin>fr*10&&Math.abs(c0[fin-1])<.002)fin--;const n=Math.floor(CRUCE*fr);
@@ -588,7 +599,7 @@ $('#invitar').onclick=async()=>{const t='Yo ya pedí mi deseo de Año Nuevo 🥂
 const GRABAR=new URLSearchParams(location.search).has('grabar'),CICLO=21;let inicioG=null;
 if(GRABAR){document.body.classList.add('grabar');
  /* espera a que la música cargue para que árbol y canción empiecen juntos */
- let espera=false;document.addEventListener('click',()=>{if(espera)return;espera=true;const t0=performance.now(),mira=()=>{if(window.musica?.().dura||performance.now()-t0>6000)inicioG=performance.now();else setTimeout(mira,50)};mira()})}
+ let espera=false;document.addEventListener('click',()=>{if(espera)return;espera=true;document.body.classList.add('sonando');const t0=performance.now(),mira=()=>{if(window.musica?.().dura||performance.now()-t0>6000)inicioG=performance.now();else setTimeout(mira,50)};mira()})}
 /* luz y color que nacen de las hojas y del suelo, solo al grabar */
 const magK={value:0},magH=[];
 {const copa=B.filter(b=>b[5]===0&&b[2]>-1),C=[[1,.74,.2],[1,.82,.3],[1,.9,.5],[1,.96,.74]],p=[],c=[],d=[],N=movil?1100:2000;
