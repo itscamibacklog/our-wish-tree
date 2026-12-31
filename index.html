@@ -117,7 +117,7 @@ return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(
 float fb(vec3 p){return ns(p)*.55+ns(p*2.1)*.28+ns(p*4.3)*.17;}
 const vec3 ORO=vec3(1.,.74,.26),KEY=normalize(vec3(.62,.70,.36)),COR=vec3(0.,4.95,.3);
 vec3 hor(){return mix(vec3(.07,.12,.34),vec3(.20,.37,.80),uA);}
-vec3 niebla(vec3 c,vec3 w){return mix(c,hor(),smoothstep(9.,46.,length(w.xz))*.9);}
+vec3 niebla(vec3 c,vec3 w){return mix(c,hor(),smoothstep(9.,46.,length(vec2(w.x,w.z>0.?w.z*.3:w.z)))*.9);}
 vec3 calor(vec3 w,vec3 N,float f){vec3 d=COR-w;float l=length(d);return ORO*(.35+.65*max(dot(N,d/l),0.))*exp(-l*f)*(.10+1.35*uL);}
 `;
 const mat=(vs,fs,o={})=>new T.ShaderMaterial({uniforms:U,vertexShader:G+vs,fragmentShader:G+fs,...o});
@@ -150,7 +150,7 @@ gl_FragColor=vec4(c,1.);}`,{side:T.BackSide})));
  `varying vec3 w;void main(){float a=atan(w.z,w.x);float s=ns(vec3(a*60.,w.y*.28,2.));vec3 c=mix(vec3(.04,.07,.22),vec3(.10,.20,.52),uA)*(.65+.75*s);c=mix(c,hor(),${m}*(1.-.5*smoothstep(0.,${h}.,w.y)));c=mix(hor(),c,smoothstep(-2.,7.,w.y));gl_FragColor=vec4(c,1.);}`,{side:T.BackSide})))});
 
 /* suelo y río */
-{const g=new T.PlaneGeometry(110,76,240,170);g.rotateX(-Math.PI/2);g.translate(0,0,-16);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,alt(p.getX(i),p.getZ(i)));g.computeVertexNormals();
+{const g=new T.PlaneGeometry(110,114,240,255);g.rotateX(-Math.PI/2);g.translate(0,0,3);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,alt(p.getX(i),p.getZ(i)));g.computeVertexNormals();
  esc.add(new T.Mesh(g,mat(WN,`varying vec3 w,n;void main(){vec3 N=normalize(n);float g=ns(w*1.8)*.6+ns(w*7.)*.4;
  vec3 c=mix(mix(vec3(.02,.05,.08),vec3(.05,.15,.12),uA),mix(vec3(.05,.11,.15),vec3(.20,.40,.24),uA),g)*(.45+.8*clamp(dot(N,KEY),0.,1.));
  c+=calor(w,N,.30)*.75;gl_FragColor=vec4(niebla(c,w),1.);}`)))}
@@ -530,13 +530,21 @@ const V0=V(0,0,0),espera=ms=>new Promise(r=>setTimeout(r,ms));
   setInterval(()=>{m+=Math.max(-.08,Math.min(.03,(on?1:0)-m));const a=P[k],o=P[1-k];if(on&&a.duration&&a.duration-a.currentTime<CRUCE){o.currentTime=0;o.play();k=1-k}
    const x=P[k],y=P[1-k],e=y.paused?1:Math.min(1,x.currentTime/CRUCE);x.volume=VOLUMEN*m*Math.sin(e*Math.PI/2);y.volume=y.paused?0:VOLUMEN*m*Math.cos(e*Math.PI/2);if(!on&&m<=0)P.forEach(q=>q.pause())},50);
   return{prende:()=>P[k].play(),apaga(){},pausa(p){p?P.forEach(q=>q.pause()):P[k].play()},dato:()=>({vol:P[k].volume,t:P[k].currentTime,cual:k,pausa:P[k].paused,dura:P[k].duration}),P}}
+ /* el iPhone calla este audio si está en silencio. Se le avisa que es música, y en los más viejos se logra con un audio mudo de fondo */
+ let mudo;const avisa=()=>{try{if(navigator.audioSession){navigator.audioSession.type='playback';return}}catch(e){}
+  if(!/iP(hone|od|ad)/.test(navigator.userAgent))return;
+  if(!mudo){const n=4000,v=new DataView(new ArrayBuffer(44+n)),t=(o,x)=>[...x].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));t(0,'RIFF');v.setUint32(4,36+n,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);t(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);
+   mudo=new Audio(URL.createObjectURL(new Blob([v],{type:'audio/wav'})));mudo.loop=true}
+  mudo.play().catch(()=>{})};
  let ctxWeb;const cargar=async()=>{if(location.protocol==='file:')return suelto();try{return await web()}catch(e){console.warn('Audio por la vía alterna',e);return suelto()}};
- b.onclick=async()=>{on=!on;b.ariaPressed=on;rot.textContent='Música';if(!on){motor?.apaga();return}
+ b.onclick=async()=>{if(on&&ctxWeb&&ctxWeb.state!=='running'){avisa();ctxWeb.resume();return}on=!on;b.ariaPressed=on;rot.textContent='Música';if(!on){motor?.apaga();mudo?.pause();return}avisa();
   try{if(!motor){if(location.protocol!=='file:'){ctxWeb??=new AudioContext();ctxWeb.resume()}rot.textContent='Cargando';motor=await(carga??=cargar());rot.textContent='Música'}if(on)await motor.prende()}
   catch(e){carga=motor=null;on=false;b.ariaPressed=false;rot.textContent='No cargó';console.warn('No se pudo reproducir la música',e)}};
  /* la música empieza con el primer toque en la página. Si ese toque es en el botón, el botón ya se encarga */
- const primero=e=>{document.removeEventListener('click',primero,true);if(!on&&!b.contains(e.target))b.click()};document.addEventListener('click',primero,true);
- document.addEventListener('visibilitychange',()=>{if(motor&&on)motor.pausa(document.hidden)});
+ const TOQUES=['pointerup','touchend','click'],primero=e=>{if(e.target.closest?.('#full'))return;TOQUES.forEach(n=>document.removeEventListener(n,primero,true));if(!on&&!b.contains(e.target))b.click()};TOQUES.forEach(n=>document.addEventListener(n,primero,true));
+ /* si el celular no soltó el audio o lo cortó (llamada, bloqueo), el siguiente toque lo retoma */
+ const retoma=e=>{if(!b.contains(e.target)&&on&&ctxWeb&&ctxWeb.state!=='running'){avisa();ctxWeb.resume()}};TOQUES.forEach(n=>document.addEventListener(n,retoma,true));
+ document.addEventListener('visibilitychange',()=>{if(motor&&on){motor.pausa(document.hidden);if(mudo)document.hidden?mudo.pause():mudo.play().catch(()=>{})}});
  window.musica=()=>({on,modo,...motor?.dato()});window.musicaP=()=>motor?.P}
 /* dibujar */
 const dib=$('#dib'),dx=dib.getContext('2d',{willReadFrequently:true});let tinta='#b5384f',trazo=null,hay=false,nuevo=null;
